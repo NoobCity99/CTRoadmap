@@ -1,4 +1,4 @@
-![Banner di CTRoadmap](readmebanner8.png)
+![CTRoadmap](../readmebanner8.png)
 
 <p align="center">
   <a href="https://github.com/NoobCity99/CTRoadmap/stargazers">
@@ -10,17 +10,24 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Compatible-Synology-green?style=for-the-badge&logo=sega">
+  <img src="https://img.shields.io/badge/Synology-UGreen-green?style=for-the-badge&logo=sega">
   <img src="https://img.shields.io/badge/ARM64-READY-yellow?style=for-the-badge">
-
-
 </p>
 
 <p align="center">
-  <strong>LANGUAGE:</strong>
-  <a href="README.md"><img src="frontend/public/assets/i18n/flags/en.svg" width="28" height="28" alt="English README" title="English README"></a>
-  <a href="README.es.md"><img src="frontend/public/assets/i18n/flags/es.svg" width="28" height="28" alt="README en español" title="README en español"></a>
-  <a href="README.it.md"><img src="frontend/public/assets/i18n/flags/it.svg" width="28" height="28" alt="README in italiano" title="README in italiano"></a>
+  <strong>Lingua</strong><br>
+  <a href="../README.md"><img src="../frontend/public/assets/i18n/flags/en.svg" width="28" height="28" alt="English" title="English"></a>
+  <a href="README.es.md"><img src="../frontend/public/assets/i18n/flags/es.svg" width="28" height="28" alt="Español" title="Español"></a>
+  <a href="README.it.md"><img src="../frontend/public/assets/i18n/flags/it.svg" width="28" height="28" alt="Italiano" title="Italiano"></a>
+  <a href="README.bg.md"><img src="../frontend/public/assets/i18n/flags/bg.svg" width="28" height="28" alt="Български" title="Български"></a>
+  <a href="README.de.md"><img src="../frontend/public/assets/i18n/flags/de.svg" width="28" height="28" alt="Deutsch" title="Deutsch"></a>
+  <a href="README.en-GB.md"><img src="../frontend/public/assets/i18n/flags/en-GB.svg" width="28" height="28" alt="English (United Kingdom)" title="English (United Kingdom)"></a>
+  <a href="README.fr.md"><img src="../frontend/public/assets/i18n/flags/fr.svg" width="28" height="28" alt="Français" title="Français"></a>
+  <a href="README.nl-NL.md"><img src="../frontend/public/assets/i18n/flags/nl-NL.svg" width="28" height="28" alt="Nederlands (Nederland)" title="Nederlands (Nederland)"></a>
+  <a href="README.pl.md"><img src="../frontend/public/assets/i18n/flags/pl.svg" width="28" height="28" alt="Polski" title="Polski"></a>
+  <a href="README.pt-BR.md"><img src="../frontend/public/assets/i18n/flags/pt-BR.svg" width="28" height="28" alt="Português (Brasil)" title="Português (Brasil)"></a>
+  <a href="README.ro.md"><img src="../frontend/public/assets/i18n/flags/ro.svg" width="28" height="28" alt="Română" title="Română"></a>
+  <a href="README.zh-TW.md"><img src="../frontend/public/assets/i18n/flags/zh-TW.svg" width="28" height="28" alt="繁體中文（台灣）" title="繁體中文（台灣）"></a>
 </p>
 
 <p align="center">
@@ -38,12 +45,12 @@ CTRoadmap rimane un’applicazione pensata per documentare l’infrastruttura in
 
 <table>
   <tr>
-    <td><img src="assets\canvasnew.png" width="100%" alt="Immagine 1"></td>
-    <td><img src="assets\codenew.png" width="100%" alt="Immagine 2"></td>
+    <td><img src="../assets/canvasnew.png" width="100%" alt="Canvas"></td>
+    <td><img src="../assets/codenew.png" width="100%" alt="Editor di codice"></td>
   </tr>
   <tr>
-    <td><img src="assets\PlanMode.png" width="100%" alt="Immagine 3"></td>
-    <td><img src="assets\racknew.png" width="100%" alt="Immagine 4"></td>
+    <td><img src="../assets/PlanMode.png" width="100%" alt="Modalità di pianificazione"></td>
+    <td><img src="../assets/racknew.png" width="100%" alt="Rack"></td>
   </tr>
 </table>
 
@@ -643,7 +650,7 @@ Il server supporta i formati di esportazione `markdown`, `yaml` e `mermaid`. Il 
 
 ## Licenza
 
-CTRoadmap è distribuito con licenza Apache License 2.0. Consulta il file [LICENSE](LICENSE).
+CTRoadmap è distribuito con licenza Apache License 2.0. Consulta il file [LICENSE](../LICENSE).
 
 ## Collaboratori
 - NoobCity99

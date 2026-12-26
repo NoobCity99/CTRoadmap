@@ -16,10 +16,10 @@ from .exports import EXPORT_FILES, EXPORT_MEDIA_TYPES, ExportFormat, export_path
 from .models import Atlas
 from .icon_assets import router as icon_assets_router
 from .storage import read_atlas, read_demo_atlas, write_atlas
-from .version import AppVersion, get_app_version
+from .version import DEFAULT_VERSION, AppVersion, get_app_version
 
 
-app = FastAPI(title="CTRoadmap", version="0.7.0-beta")
+app = FastAPI(title="CTRoadmap", version=DEFAULT_VERSION)
 app.include_router(icon_assets_router)
 
 

@@ -11,11 +11,12 @@ export type PaletteEntry = { kind: "tile"; type: TileType } | { kind: "family" }
 export interface SidebarState {
   collapsed: Record<SidebarSectionId, boolean>;
   paletteIndex: number;
+  disableInfinitePaletteScroll: boolean;
 }
 
 export interface CollapsedPaletteEntry {
   slot: string;
-  entry: PaletteEntry;
+  entry: PaletteEntry | null;
   interactive: boolean;
 }
 
@@ -96,24 +97,42 @@ export function LeftSidebar({
             onTouchStart={onCollapsedPaletteTouchStart}
             onTouchEnd={onCollapsedPaletteTouchEnd}
           >
-            <button className="palette-cycle-button" type="button" onClick={() => onCycleCollapsedPalette(-1)} title="Previous tile type" aria-label="Previous tile type">
+            <button
+              className="palette-cycle-button"
+              type="button"
+              disabled={!collapsedPaletteEntries[0]?.entry}
+              onClick={() => onCycleCollapsedPalette(-1)}
+              title="Previous tile type"
+              aria-label="Previous tile type"
+            >
               <ChevronUp size={16} />
             </button>
-            {collapsedPaletteEntries.map(({ slot, entry, interactive }) => (
-              <PaletteEntryButton
-                key={entry.kind === "family" ? `${slot}-family` : `${slot}-${entry.type}`}
-                entry={entry}
-                familyPaletteColor={familyPaletteColor}
-                interactive={interactive}
-                slot="collapsed"
-                onFamilyPaletteClick={onFamilyPaletteClick}
-                onFamilyPaletteDragStart={onFamilyPaletteDragStart}
-                onPaletteClick={onPaletteClick}
-                onPaletteDragEnd={onPaletteDragEnd}
-                onPaletteDragStart={onPaletteDragStart}
-              />
-            ))}
-            <button className="palette-cycle-button" type="button" onClick={() => onCycleCollapsedPalette(1)} title="Next tile type" aria-label="Next tile type">
+            {collapsedPaletteEntries.map(({ slot, entry, interactive }) =>
+              entry ? (
+                <PaletteEntryButton
+                  key={entry.kind === "family" ? `${slot}-family` : `${slot}-${entry.type}`}
+                  entry={entry}
+                  familyPaletteColor={familyPaletteColor}
+                  interactive={interactive}
+                  slot="collapsed"
+                  onFamilyPaletteClick={onFamilyPaletteClick}
+                  onFamilyPaletteDragStart={onFamilyPaletteDragStart}
+                  onPaletteClick={onPaletteClick}
+                  onPaletteDragEnd={onPaletteDragEnd}
+                  onPaletteDragStart={onPaletteDragStart}
+                />
+              ) : (
+                <div key={`${slot}-empty`} className="palette-item palette-item--collapsed palette-item--empty" aria-hidden="true" />
+              )
+            )}
+            <button
+              className="palette-cycle-button"
+              type="button"
+              disabled={!collapsedPaletteEntries[2]?.entry}
+              onClick={() => onCycleCollapsedPalette(1)}
+              title="Next tile type"
+              aria-label="Next tile type"
+            >
               <ChevronDown size={16} />
             </button>
           </div>

@@ -1,0 +1,300 @@
+/* CANVAS WEDGE MENU PALETTE — shared glass, labels and six faces in display order. */
+.canvas-wedge-menus {
+  --fan-wedge-1: #0d31cf;
+  --fan-wedge-2: #221973e3;
+  --fan-wedge-3: #20186ae3;
+  --fan-wedge-4: #16105de3;
+  --fan-wedge-5: #100951e3;
+  --fan-wedge-6: #08033de3;
+  --fan-label: #c4f4f9;
+  --fan-edge: #b9e1fe9a;
+  --fan-focus: #ffbc77;
+
+  /* Glass gradient from the corner to the outer rim. */
+  --fan-glass-center: #0707f6d2;
+  --fan-glass-middle: #688fac3d;
+  --fan-glass-shadow: #1024356a;
+  --fan-glass-rim: #0606f738;
+
+  /* Icon colors use light-dark(light surface, dark surface). */
+  --layers-eye-idle: light-dark(#19368d, #87c9ff);
+  --controls-map: light-dark(#123b59, #e2f7ff);
+}
+
+/* Per-menu trigger accents, rim, selection, disabled items and tooltips. */
+.canvas-wedge-menus {
+  --layers-accent: #3859c9;
+  --controls-accent: #3457b6;
+  --layers-eye: #4050ee;
+  --layers-eye-white: #fff;
+  --layers-eye-outline: #fff;
+  --trigger-glint: #e3f4ff99;
+  --trigger-shadow: #071339;
+  --wedge-selected: #558af8;
+  --wedge-muted: #a3b3d9;
+}
+
+:root {
+  --canvas-wedge-tooltip-bg: #fff;
+  --canvas-wedge-tooltip-text: #0a0e85;
+  --canvas-wedge-tooltip-border: #b8cbe4;
+  --canvas-wedge-tooltip-shadow: #06102c45;
+}
+
+/* END CANVAS WEDGE MENU PALETTE */
+
+.canvas-frame > .canvas-wedge-menus {
+  color-scheme: dark;
+}
+
+.canvas-frame:is([data-background="tron_lite"], [data-background="blueprint_ii"],
+    [data-background="nes_grid"], [data-background="lt_draft_grid"], [data-background="zima_carbon"]) > .canvas-wedge-menus {
+  color-scheme: light;
+}
+
+.canvas-wedge-menus {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  container-type: size;
+  pointer-events: none;
+}
+
+.canvas-wedge {
+  position: absolute;
+  width: min(18rem, calc(100cqw - var(--canvas-banner-height)), calc(100cqh - var(--canvas-banner-height)));
+  aspect-ratio: 1;
+  pointer-events: none;
+  --accent: var(--layers-accent);
+}
+
+.canvas-wedge[data-corner="layers"] {
+  top: 0;
+  left: 0;
+}
+
+.canvas-wedge[data-corner="controls"] {
+  bottom: 0;
+  left: 0;
+  --accent: var(--controls-accent);
+}
+
+.canvas-wedge[data-open="true"] {
+  z-index: 1;
+}
+
+.wedge-trigger {
+  /* The two short edges in the reference are 44% of the button width.
+     Keep the hit area fixed while the backer slides along the diagonal. */
+  --slide-x: -75%;
+  --slide-y: -75%;
+  --shade-direction: to bottom right;
+  --eye-body: var(--layers-eye-idle);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--canvas-banner-height);
+  height: var(--canvas-banner-height);
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 44%, 44% 100%, 0 100%);
+  color-scheme: inherit;
+  color: var(--controls-map);
+  background: transparent;
+  pointer-events: auto;
+}
+
+.wedge-trigger::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: inherit;
+  pointer-events: none;
+  background: linear-gradient(var(--shade-direction),
+    color-mix(in srgb, var(--accent) 62%, white),
+    var(--accent) 38%,
+    color-mix(in srgb, var(--accent) 75%, var(--trigger-shadow)) 61%,
+    var(--trigger-shadow) 69%, var(--trigger-glint) 72%);
+  box-shadow: inset 0 0 4px var(--trigger-glint);
+  backdrop-filter: blur(8px);
+  transform: translate(var(--slide-x), var(--slide-y));
+  transition: transform 210ms ease-out;
+}
+
+[data-corner="controls"] .wedge-trigger {
+  top: auto;
+  bottom: 0;
+  --slide-y: 75%;
+  --shade-direction: to top right;
+  clip-path: polygon(0 0, 44% 0, 100% 56%, 100% 100%, 0 100%);
+}
+
+.wedge-trigger[data-hovered="true"],
+.wedge-trigger[aria-expanded="true"] {
+  --slide-x: 0%;
+  --slide-y: 0%;
+  --eye-body: var(--layers-eye);
+  color-scheme: var(--backer-scheme, dark);
+}
+
+.wedge-trigger>svg {
+  position: absolute;
+  width: 50%;
+  height: 50%;
+  top: 15%;
+  left: 15%;
+  transition: transform 280ms ease, color 150ms ease;
+}
+
+.wedge-trigger > svg > path {
+  transition: fill 150ms ease;
+}
+
+[data-corner="controls"] .wedge-trigger>svg {
+  top: auto;
+  bottom: 15%;
+}
+
+.wedge-trigger:focus-visible {
+  outline: none;
+}
+
+.wedge-trigger:focus-visible > svg {
+  outline: 2px solid var(--fan-focus);
+  outline-offset: 2px;
+}
+
+.wedge-fan {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  touch-action: none;
+  visibility: hidden;
+  transition: visibility 0s 280ms;
+}
+
+[data-open="true"]>.wedge-fan {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.wedge-item {
+  transform: rotate(var(--angle));
+  transition: transform 180ms ease-out;
+  outline: none;
+}
+
+.wedge-material {
+  transform: scale(.12);
+  opacity: 0;
+  transition: transform 190ms ease, opacity 150ms ease;
+  transition-delay: calc(90ms - var(--delay));
+}
+
+[data-open="true"] .wedge-material {
+  transform: scale(1);
+  opacity: 1;
+  transition-delay: var(--delay);
+}
+
+.wedge-face {
+  fill: var(--face);
+}
+
+[data-open="true"] .wedge-item[data-visible="true"] .wedge-face {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}
+
+[data-open="true"] .wedge-item[aria-disabled="true"] .wedge-face {
+  cursor: default;
+}
+
+.wedge-edge {
+  pointer-events: none;
+  stroke: var(--fan-edge);
+  stroke-width: .9;
+}
+
+.wedge-item[aria-pressed="true"] .wedge-face {
+  fill: color-mix(in srgb, var(--face), var(--wedge-selected) 60%);
+}
+
+.wedge-item:not([aria-disabled="true"]):hover .wedge-face {
+  filter: brightness(1.35);
+}
+
+.wedge-item:focus-visible .wedge-edge {
+  stroke: var(--fan-focus);
+  stroke-width: 3;
+}
+
+.wedge-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fan-label);
+  user-select: none;
+  pointer-events: none;
+}
+
+.wedge-caption svg {
+  display: block;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+}
+
+.wedge-caption span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+[data-corner="controls"] .wedge-caption {
+  justify-content: flex-end;
+  box-sizing: border-box;
+  padding-right: 6px;
+  gap: 7px;
+}
+
+[data-corner="controls"] .wedge-item[aria-disabled="true"] .wedge-caption {
+  color: var(--wedge-muted);
+}
+
+.canvas-wedge-tooltip {
+  z-index: 110;
+  width: max-content;
+  max-width: min(19rem, calc(100vw - 16px));
+  padding: 8px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--canvas-wedge-tooltip-border);
+  background: var(--canvas-wedge-tooltip-bg);
+  color: var(--canvas-wedge-tooltip-text);
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 15px var(--canvas-wedge-tooltip-shadow);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .wedge-trigger::before,
+  .wedge-trigger>svg,
+  .wedge-trigger > svg > path,
+  .wedge-fan,
+  .wedge-item,
+  .wedge-material {
+    transition: none;
+  }
+}

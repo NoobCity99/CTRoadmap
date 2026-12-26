@@ -1,9 +1,7 @@
 import {
   Background,
   BackgroundVariant,
-  Controls,
   MiniMap,
-  Panel,
   ReactFlow,
   type Connection,
   type Edge,
@@ -11,8 +9,7 @@ import {
   type Node,
   type NodeChange
 } from "@xyflow/react";
-import { Spline, Workflow } from "lucide-react";
-import type { MouseEvent as ReactMouseEvent, RefObject } from "react";
+import { useMemo, type MouseEvent as ReactMouseEvent, type RefObject } from "react";
 import { AvoidTilesEdge } from "./AvoidTilesEdge";
 import { FamilyNode } from "./FamilyNode";
 import { TileNode } from "./TileNode";
@@ -21,7 +18,7 @@ import type { ConnectorRoutingMode } from "../lib/edgeRouting";
 import { getCanvasBackground, getTileVisualTokens, type CanvasBackgroundId, type CanvasThemeId } from "../appearance";
 import { CanvasBackgroundLayer } from "../appearance/backgrounds/CanvasBackgroundLayer";
 import type { AppMode, ExportFormat, Family, Link, Tile, View } from "../types/atlas";
-import { LayerBar } from "./LayerBar";
+import { CanvasCornerMenus } from "../features/canvasMenus/CanvasCornerMenus";
 
 const nodeTypes = { tileNode: TileNode, familyNode: FamilyNode };
 const edgeTypes = { avoidTiles: AvoidTilesEdge };
@@ -54,7 +51,9 @@ interface CanvasFrameProps {
   searchTerm: string;
   stackContextMenu: StackContextMenuView | null;
   status: string;
-  viewBarOpen: boolean;
+  isMiniMapHidden: boolean;
+  isCanvasDataBadgesHidden: boolean;
+  isConnectorLabelsHidden: boolean;
   views: View[];
   visibleLinks: Link[];
   visibleTiles: Tile[];
@@ -76,7 +75,6 @@ interface CanvasFrameProps {
   onSelectView: (view: View) => void;
   onStackMountChildren: (tileId: string) => void;
   onStackSiblings: (tileId: string) => void;
-  onToggleViewBar: () => void;
   onUnstack: (stackId: string) => void;
 }
 
@@ -98,7 +96,9 @@ export function CanvasFrame({
   searchTerm,
   stackContextMenu,
   status,
-  viewBarOpen,
+  isMiniMapHidden,
+  isCanvasDataBadgesHidden,
+  isConnectorLabelsHidden,
   views,
   visibleLinks,
   visibleTiles,
@@ -120,9 +120,12 @@ export function CanvasFrame({
   onSelectView,
   onStackMountChildren,
   onStackSiblings,
-  onToggleViewBar,
   onUnstack
 }: CanvasFrameProps) {
+  const displayEdges = useMemo(
+    () => isConnectorLabelsHidden ? edges.map((edge) => ({ ...edge, label: undefined })) : edges,
+    [edges, isConnectorLabelsHidden]
+  );
   const background = getCanvasBackground(canvasBackgroundId);
   const overlay = background.reactFlowOverlay;
   return (
@@ -135,10 +138,14 @@ export function CanvasFrame({
       onDoubleClick={onCanvasDoubleClick}
     >
       <CanvasBackgroundLayer background={background} />
-      <LayerBar activeViewId={activeViewId} viewBarOpen={viewBarOpen} views={views} onSelectView={onSelectView} onToggleViewBar={onToggleViewBar} />
+      <CanvasCornerMenus
+        views={views} activeViewId={activeViewId} onSelectView={onSelectView}
+        fitViewOptions={fitViewOptions} isInteractive={isInteractive} onInteractiveChange={onInteractiveChange}
+        connectorRoutingMode={connectorRoutingMode} onConnectorRoutingModeToggle={onConnectorRoutingModeToggle}
+      />
       <ReactFlow
         nodes={flowNodes}
-        edges={edges}
+        edges={displayEdges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
@@ -152,7 +159,7 @@ export function CanvasFrame({
         onPaneClick={onPaneClick}
         nodesDraggable={isInteractive}
         nodesConnectable={isInteractive}
-        elementsSelectable
+        elementsSelectable={isInteractive}
         fitView
         fitViewOptions={fitViewOptions}
         zoomOnDoubleClick={false}
@@ -166,30 +173,19 @@ export function CanvasFrame({
           variant={overlay.variant as BackgroundVariant}
           style={{ opacity: overlay.opacity }}
         />
-        <MiniMap
-          pannable
-          zoomable
-          nodeColor={(node) => {
-            const family = node.data.family as Family | undefined;
-            if (family) return family.color || "#38a3ff";
-            return getTileVisualTokens((node.data.tile as Tile).type, canvasThemeId).accentColor;
-          }}
-        />
-        <Controls fitViewOptions={fitViewOptions} onInteractiveChange={onInteractiveChange} />
-        <Panel position="bottom-left" className="connector-routing-panel">
-          <button
-            className="connector-routing-toggle"
-            type="button"
-            title={connectorRoutingMode === "avoid_tiles" ? "Connector routing: Avoid Tiles. Switch to Curved." : "Connector routing: Curved. Switch to Avoid Tiles."}
-            aria-label={connectorRoutingMode === "avoid_tiles" ? "Switch connector routing to Curved" : "Switch connector routing to Avoid Tiles"}
-            aria-pressed={connectorRoutingMode === "avoid_tiles"}
-            onClick={onConnectorRoutingModeToggle}
-          >
-            {connectorRoutingMode === "avoid_tiles" ? <Spline size={16} /> : <Workflow size={16} />}
-          </button>
-        </Panel>
+        {!isMiniMapHidden ? (
+          <MiniMap
+            pannable
+            zoomable
+            nodeColor={(node) => {
+              const family = node.data.family as Family | undefined;
+              if (family) return family.color || "#38a3ff";
+              return getTileVisualTokens((node.data.tile as Tile).type, canvasThemeId).accentColor;
+            }}
+          />
+        ) : null}
       </ReactFlow>
-      <div className="status-strip">
+      {!isCanvasDataBadgesHidden ? <div className="status-strip">
         <span>{status}</span>
         <span>{visibleTiles.length} tiles</span>
         <span>{visibleLinks.length} links</span>
@@ -201,7 +197,7 @@ export function CanvasFrame({
         {exportResults.markdown ? <span>Markdown ready</span> : null}
         {exportResults.yaml ? <span>YAML ready</span> : null}
         {exportResults.mermaid ? <span>Mermaid ready</span> : null}
-      </div>
+      </div> : null}
       {stackContextMenu ? (
         <div className="canvas-context-menu" style={{ left: stackContextMenu.x, top: stackContextMenu.y }}>
           {stackContextMenu.canStack ? (

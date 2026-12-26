@@ -6,7 +6,7 @@ test.use({ viewport: { width: 1440, height: 1000 } });
 const themes = ["cyber", "aurora", "ember", "blueprint", "blueprint-ii", "nes", "revealer", "revealer-lite", "stellar"];
 const backgrounds = ["grid", "hex", "tron_dark", "tron_lite", "blueprint", "blueprint_ii", "nes_grid", "lt_draft_grid", "zima_carbon", "nebula_dive", "tron_legacy", "pcb_trace"];
 
-test("draft, Cancel, Reset, Apply and reload keep appearance independent of Atlas", async ({ page }) => {
+test("draft, Cancel, Apply and reload keep appearance independent of Atlas", async ({ page }) => {
   test.setTimeout(60_000);
   const api = await mockCanvas(page);
   await boot(page);
@@ -33,12 +33,22 @@ test("draft, Cancel, Reset, Apply and reload keep appearance independent of Atla
   await page.reload();
   await expect(page.locator("section.canvas-frame")).toHaveAttribute("data-background", "zima_carbon");
   await openStyleEditor(page);
-  await page.getByRole("button", { name: "Reset to Default" }).click();
-  await expect(page.getByRole("combobox", { name: "Canvas Theme", exact: true })).toHaveValue("cyber");
-  await expect(page.getByRole("combobox", { name: "Canvas Background", exact: true })).toHaveValue("hex");
-  await expect(page.locator(".app-shell")).toHaveAttribute("data-canvas-theme", "stellar");
+  await expect(page.getByRole("button", { name: "Reset to Default" })).toHaveCount(0);
+  await page.getByRole("button", { name: "ZIMA Mode" }).click();
+  await expect(page.getByRole("combobox", { name: "Canvas Theme", exact: true })).toHaveValue("blueprint");
+  await page.getByRole("combobox", { name: "Canvas Background", exact: true }).selectOption("grid");
   await page.getByRole("button", { name: "Apply Canvas Style" }).click();
-  await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), appearanceKey)).toEqual({ version: 2, canvasThemeId: "cyber", canvasBackgroundId: "hex" });
+  await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), appearanceKey)).toEqual({
+    version: 3, appAppearanceMode: "zima", perMode: {
+      classic: { canvasThemeId: "stellar", canvasBackgroundId: "zima_carbon" },
+      zima: { canvasThemeId: "blueprint", canvasBackgroundId: "grid" }
+    }
+  });
+  await page.reload();
+  await expect(page.locator(".app-shell")).toHaveAttribute("data-app-appearance-mode", "zima");
+  await openStyleEditor(page);
+  await page.getByRole("button", { name: "Classic Mode" }).click();
+  await expect(page.locator(".app-shell")).toHaveAttribute("data-canvas-theme", "stellar");
   expect(api.saves).toHaveLength(0);
   expect(api.requests.some((r) => /auth|handbook|app\/update/.test(r))).toBe(false);
 });
@@ -59,15 +69,16 @@ for (const theme of themes) test(`${theme}: tile states, selection, links and in
   await expect(page.locator(".react-flow__edge-path").first()).toHaveAttribute("style", /stroke:/);
   await expect(page.locator(".react-flow__edge-text").first()).toContainText("calls");
   const stroke = await page.locator(".react-flow__edge-path").first().evaluate((el) => getComputedStyle(el).stroke);
-  await page.getByRole("button", { name: "Switch connector routing to Avoid Tiles" }).click();
+  await page.getByRole("button", { name: "Canvas controls" }).click();
+  await page.getByRole("button", { name: "Routing", exact: true }).press("Enter");
   await expect(page.locator(".react-flow__edge-avoidTiles")).toBeVisible();
   expect(await page.locator(".react-flow__edge-path").first().evaluate((el) => getComputedStyle(el).stroke)).toBe(stroke);
-  await page.getByRole("button", { name: "Switch connector routing to Curved" }).click();
+  await page.getByRole("button", { name: "Routing", exact: true }).press("Enter");
   const before = await node.evaluate((el) => ({ background: getComputedStyle(el).background, color: getComputedStyle(el).color }));
   await openStyleEditor(page);
   await page.getByRole("combobox", { name: "Canvas Theme", exact: true }).selectOption(theme === "stellar" ? "nes" : "stellar");
   expect(await node.evaluate((el) => ({ background: getComputedStyle(el).background, color: getComputedStyle(el).color }))).toEqual(before);
-  await expect(page.locator("[data-app-appearance-mode]")).toHaveCount(0);
+  await expect(page.locator(".app-shell")).toHaveAttribute("data-app-appearance-mode", "classic");
   expect(api.saves).toHaveLength(0);
   await page.screenshot({ path: testInfo.outputPath(`${theme}.png`) });
   await page.getByRole("dialog", { name: "Settings" }).getByLabel("Close settings").click();
@@ -108,16 +119,15 @@ for (const background of backgrounds) test(`${background}: renders without block
   await boot(page, "cyber", background);
   const canvas = page.locator("section.canvas-frame");
   await expect(canvas).toHaveAttribute("data-background", background);
-  await page.locator(".react-flow__controls-zoomin").click();
-  await page.locator(".react-flow__controls-zoomout").click();
-  // Exercise the whole supported zoom interval, including the Nebula band.
-  const zoomOut = page.locator(".react-flow__controls-zoomout");
-  const zoomIn = page.locator(".react-flow__controls-zoomin");
-  for (let n = 0; n < 20 && await zoomOut.isEnabled(); n++) await zoomOut.click();
+  await page.getByRole("button", { name: "Canvas controls" }).click();
+  const zoomOut = page.getByRole("button", { name: "Zoom Out" });
+  const zoomIn = page.getByRole("button", { name: "Zoom In" });
+  for (let n = 0; n < 20 && await zoomOut.isEnabled(); n++) await zoomOut.press("Enter");
   await expect(zoomOut).toBeDisabled();
-  for (let n = 0; n < 20 && await zoomIn.isEnabled(); n++) await zoomIn.click();
+  for (let n = 0; n < 20 && await zoomIn.isEnabled(); n++) await zoomIn.press("Enter");
   await expect(zoomIn).toBeDisabled();
-  await page.locator(".react-flow__controls-fitview").click();
+  await page.getByRole("button", { name: "Fit View" }).press("Enter");
+  await page.keyboard.press("Escape");
   await tileNode(page, "service").click();
   await expect(page.locator('.inspector input[value="API Service"]')).toBeVisible();
   if (background === "zima_carbon") expect(await canvas.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("zima-carbon.svg");
@@ -131,10 +141,12 @@ test("Nebula transitions with zoom without saving Atlas", async ({ page }) => {
   const api = await mockCanvas(page);
   await boot(page, "cyber", "nebula_dive");
   const layer = page.locator("section .zoom-canvas-background");
-  for (let n = 0; n < 20 && await page.locator(".react-flow__controls-zoomout").isEnabled(); n++) await page.locator(".react-flow__controls-zoomout").click();
-  await expect.poll(() => layer.evaluate((el) => el.style.getPropertyValue("--zoom-transition-progress"))).toBe("0");
-  for (let n = 0; n < 20 && await page.locator(".react-flow__controls-zoomin").isEnabled(); n++) await page.locator(".react-flow__controls-zoomin").click();
-  await expect.poll(() => layer.evaluate((el) => el.style.getPropertyValue("--zoom-transition-progress"))).toBe("1");
+  await page.getByRole("button", { name: "Canvas controls" }).click();
+  for (const [name, progress] of [["Zoom Out", "0"], ["Zoom In", "1"]]) {
+    const action = page.getByRole("button", { name });
+    for (let n = 0; n < 20 && await action.isEnabled(); n++) await action.press("Enter");
+    await expect.poll(() => layer.evaluate((el) => el.style.getPropertyValue("--zoom-transition-progress"))).toBe(progress);
+  }
   expect(api.saves).toHaveLength(0);
 });
 
@@ -230,7 +242,7 @@ test("unavailable browser storage does not block style changes or editing", asyn
   const api = await mockCanvas(page);
   await page.addInitScript(() => { Object.defineProperty(window, "localStorage", { get() { throw new Error("Storage blocked"); } }); });
   await page.goto("/");
-  await expect(page.locator("section.canvas-frame")).toHaveAttribute("data-background", "hex");
+  await expect(page.locator("section.canvas-frame")).toHaveAttribute("data-background", "grid");
   await applyStyle(page, "aurora", "grid");
   await expect(page.locator(".app-shell")).toHaveAttribute("data-canvas-theme", "aurora");
   await tileNode(page, "node").click();

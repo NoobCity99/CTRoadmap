@@ -38,9 +38,15 @@
   <a href="#development"><strong>DEVELOPMENT</strong></a>
 </p>
 
-CTRoadmap is a self-hosted tool for drawing diagrams and documenting your **home lab**. Map nodes, services, storage, scripts, configurations and URLs to show how your systems work together. If you’ve outgrown PowerPoint or other diagramming tools, CTRoadmap gives you a stand-alone record of your infrastructure. It runs in Docker, opens in your browser and saves your documentation in atlas.json.
+Right then, what’s that little box under the stairs actually doing? And why does half the house go offline whenever you unplug the ruddy thing?
 
-You control what goes into your Atlas. CTRoadmap stores your documentation locally and has no monitoring or remote control functions. The new, optional **System Snapshot** tool collects infrastructure details in read-only mode when you run it on your Linux host. The web app never starts a scan or adds findings automatically. You review and approve each proposed change before it’s saved.
+If your answer’s “Hang on, mate, I’ve got a PowerPoint somewhere,” pop the kettle on. We’re going to sort this out.
+
+CTRoadmap’s a cracking little self-hosted tool for documenting your **home lab**. Map your nodes, services, storage, scripts, configurations and URLs so you can see how the whole lot hangs together. Even that Raspberry Pi you set up “temporarily” in 2019.
+
+Runs in Docker, opens in your browser and saves everything in `atlas.json`. Bob’s your uncle.
+
+Your documentation stays local. CTRoadmap doesn’t monitor your kit or take the controls. Fancy a hand with the inventory? The new, optional **System Snapshot** tool gathers information in read-only mode when you run it on your Linux host. The web app never starts a scan or adds anything off its own bat. You get to look the lot over and approve changes before they go into your Atlas.
 
 <table>
   <tr>
@@ -55,20 +61,20 @@ You control what goes into your Atlas. CTRoadmap stores your documentation local
 
 ## Install the beta with Docker
 
-For standard Linux installations, **use the CTRoadmap installer below**. It sets up both the Docker application and the host-side components needed for updates and System Snapshot.
+For a standard Linux installation, **use the CTRoadmap installer below**. It sorts out the Docker app and the bits on the host that handle updates and System Snapshot. Saves a fair bit of faff later on.
 
-### Standard installation on Linux with Docker
+### Bits and bobs you’ll need
 
-**What you’ll need**
-
-- Linux server
+- A Linux server
 - Docker
 - Docker Compose v2
 - `curl`
-- Bash, `sha256sum`, standard Linux utilities, and CA certificates
-- Port 8088 reachable if accessing CTRoadmap from another machine
+- Bash, `sha256sum`, the usual Linux utilities and CA certificates
+- Access to port 8088 if you’re opening CTRoadmap from another machine
 
-**Recommended installation**
+### The sensible way to go about it
+
+Open a terminal on your Linux server. For the recommended installation, run these three commands. If you’d prefer a one-liner or a different installation directory, have a look at the alternatives below before you start.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/NoobCity99/CTRoadmap/main/CTR_install.sh -o CTR_install.sh
@@ -76,61 +82,63 @@ chmod +x CTR_install.sh
 ./CTR_install.sh
 ```
 
-The installer downloads and verifies the trusted host-side `ctr_update.sh` updater, then lets it handle the installation. The updater prepares the application directories, installs the Snapshot utilities, configures Docker Compose, starts CTRoadmap, and checks that the app is healthy. **No network scan is performed during installation.**
+The installer downloads and verifies `ctr_update.sh`, the trusted Host Updater. The updater sets up the directories, installs the Snapshot tools, configures Docker Compose, starts CTRoadmap and checks the app’s in good nick.
 
-**Install with a single command**
+**Installation does not scan your network.**
+
+**Prefer a one-liner?** This runs the installer straight away.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/NoobCity99/CTRoadmap/main/CTR_install.sh | bash
 ```
 
-**Choose a different installation directory**
+**Got just the spot for it?** If you’ve downloaded the script, you can choose where it goes. Use this in place of the last command in the three-line version.
 
 ```bash
 CTR_INSTALL_DIR=/opt/ctroadmap-beta ./CTR_install.sh
 ```
 
-After installation, open the following address in your browser.
+**Right, let’s have a look.** Open this address in your browser, swapping in your server’s IP address.
 
 ```text
 http://YOUR-SERVER-IP:8088
 ```
 
-**Default installation directory**
+**Where’s it put everything?** Unless you’ve told it otherwise, you’ll find the installation here.
 
 ```text
 ~/ctroadmap-beta
 ```
 
-The installer deploys the following official Docker image for the CTRoadmap beta.
+This is the official Docker image the installer uses for the beta.
 
 ```text
 ghcr.io/noobcity99/ctroadmap:beta
 ```
 
-You do **not** need to clone this repository or install Python, Node.js, npm, or WhosThere yourself for a standard Linux installation. The installer and host updater handle the required application and Snapshot components.
+That’s your lot for a standard Linux install. No need to clone the repository or spend the afternoon installing Python, Node.js, npm or WhosThere yourself. The installer and Host Updater take care of the required bits.
 
-### AMD64 and ARM64 support from v0.9
+### Will it run on that little ARM box?
 
-Starting with **v0.9.0-beta**, CTRoadmap supports both **AMD64 (x86-64)** and **ARM64 (64-bit ARM)** Linux systems, expanding compatibility to ARM-based home servers, single-board computers, and compatible NAS devices.
+Quite possibly. Since **v0.9.0-beta**, CTRoadmap has supported Linux on both **AMD64 (x86-64)** and **ARM64 (64-bit ARM)**. That covers ARM home servers, single-board computers and compatible NAS devices.
 
-The official Docker image supports both architectures under the same `:beta` tag. Docker automatically selects the correct version for your system, so **no separate download, image tag, or installation procedure is required**.
+The official Docker image uses the same `:beta` tag for both. Docker picks the right version for your machine, so **there’s no separate download, tag or installation routine**.
 
-For standard Linux installations, the CTRoadmap installer and Host Updater also provision the appropriate architecture-specific Snapshot utilities. NAS and Portainer users should continue following their platform's normal deployment and update procedures.
+On a standard Linux install, the installer and Host Updater also pick the right Snapshot tools for your processor. If you’re using a NAS or Portainer, stick with your platform’s usual installation and update procedure.
 
-### Installation on Synology, other NAS devices and Portainer
+### Running Synology, another NAS or Portainer?
 
-CTRoadmap can also be deployed through NAS and Portainer-managed Docker environments.
+You’re in the right place. You can run CTRoadmap in a Docker environment managed by your NAS or Portainer. Each has its own way of doing things, so the platform guide below is your best bet.
 
-Those platforms have their own install and container-management workflows, so this README does not duplicate platform-specific setup instructions. Pulling or updating the Docker image through NAS/Portainer does **not** install or register CTRoadmap's Linux host updater or Snapshot tools. In this beta, System Snapshot is unavailable under the Platform / NAS Managed update workflow.
+One important wrinkle. Pulling or updating the Docker image this way **doesn’t install or register the Linux Host Updater or the Snapshot tools**. System Snapshot is unavailable in this beta when you use **Platform / NAS Managed**.
 
 **Installation guide for NAS and Portainer**
 
 **https://mariushosting.com/?s=ctroadmap**
 
-### Common management commands
+### Handy commands to keep up your sleeve
 
-Run these commands for the default Linux installation.
+Start with the first line to get into the default installation directory. If you installed elsewhere, use that directory instead. Then pick the command you need. There’s no call to run the whole lot in sequence.
 
 ```bash
 cd ~/ctroadmap-beta
@@ -140,9 +148,11 @@ docker compose up -d
 ./ctr_update.sh
 ```
 
-If CTRoadmap is installed somewhere else, use that installation directory instead.
+In order, the four commands after `cd` let you follow the logs, stop CTRoadmap, start it in the background or run the Host Updater.
 
-### Uninstall
+### Had enough already? How to uninstall
+
+Fair enough. By default, the uninstaller stops CTRoadmap and **keeps your installation and persistent data**.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/NoobCity99/CTRoadmap/main/CTR_uninstall.sh -o CTR_uninstall.sh
@@ -150,34 +160,30 @@ chmod +x CTR_uninstall.sh
 ./CTR_uninstall.sh
 ```
 
-By default, the uninstaller stops CTRoadmap while preserving the installation and persistent data.
-
-**Uninstall from a custom directory**
+**Installed it somewhere else?** Once you’ve downloaded the script, use this in place of the last line above. Substitute the absolute path to your installation.
 
 ```bash
 CTR_INSTALL_DIR='/absolute/install/path' bash ./CTR_uninstall.sh
 ```
 
-To confirm full deletion, type the word below exactly as shown.
+**Back up anything you want to keep before choosing full deletion.** To confirm full deletion, type the following word exactly as shown.
 
 ```text
 DELETE
 ```
 
-Back up anything you want to keep before choosing full deletion.
-
 <details>
-<summary><strong>Advanced uninstall / recovery behaviour</strong></summary>
+<summary><strong>What gets deleted, what stays put and how recovery works</strong></summary>
 
-The uninstaller validates the exact CTRoadmap installation before deleting anything. It first attempts ordinary deletion and uses `sudo` only if protected container-created files remain.
+The uninstaller identifies the exact CTRoadmap installation before deleting anything. It tries ordinary deletion first and uses `sudo` only if protected files created by the container remain.
 
-Missing or damaged Compose configuration can use a recovery path when the installation can still be matched safely through the local `data` / `exports` directories or the expected CTRoadmap container and bind mounts. If the installation cannot be identified confidently, deletion stops rather than guessing.
+If the Compose configuration is missing or damaged, the uninstaller can still identify the installation from the local `data` and `exports` directories or the expected CTRoadmap container and its bind mounts. If it can’t make a reliable match, deletion stops.
 
-Full deletion removes only the matched CTRoadmap installation and exact unused CTRoadmap image reference when safely identifiable. Other image tags, unrelated helper files, networks, and test logs are preserved.
+Full deletion removes only the matched installation and the exact unused CTRoadmap image reference when it can be identified safely. Other image tags, unrelated helper files, networks and test logs stay put.
 
 </details>
 
-The default installation uses the following directories for application data, exports and the transfer of System Snapshots.
+**Looking for your files?** In a default installation, these directories hold your app data, exports and incoming System Snapshots, in that order.
 
 ```text
 ~/ctroadmap-beta/data
@@ -185,141 +191,141 @@ The default installation uses the following directories for application data, ex
 ~/ctroadmap-beta/imports
 ```
 
-The updater also provisions `~/ctroadmap-beta/tools/` for host-side Snapshot utilities.
+The Host Updater also puts the Snapshot utilities in `~/ctroadmap-beta/tools/`.
 
-## Run with Docker
+## The day-to-day Docker bits
 
-Use the following Docker Compose commands to manage an **already installed** CTRoadmap instance. For a complete new Linux installation, use the installer above. A standalone image pull or `docker compose up` does not register the Host Updater or provision Snapshot tools. The source repository's `docker-compose.yml` is intended for development builds.
+Already installed CTRoadmap? Splendid. Open a terminal in the installation directory and use the commands below as and when you need them.
+
+If you’re starting from scratch on Linux, go back to [the installer](#install-the-beta-with-docker). Pulling the image or running `docker compose up` on its own won’t register the Host Updater or install the Snapshot tools. The `docker-compose.yml` in the source repository is for development builds.
+
+**Fire it up**
 
 ```bash
 docker compose up -d
 ```
 
-**Open in your browser**
+**Have a look in the browser on the same machine**
 
 ```text
 http://localhost:8088
 ```
 
-**Stop the application**
+**Call it a day**
 
 ```bash
 docker compose down
 ```
 
-**View the logs**
+**Find out what it’s been up to**
 
 ```bash
 docker compose logs -f
 ```
 
-CTRoadmap's **web application** only advises you about updates and Snapshot readiness. It never runs host shell commands, Docker commands, the host updater, or a Snapshot scan, and it does not mount the Docker socket. You explicitly run host commands in your own terminal.
+The **web app** tells you when an update’s available and whether System Snapshot is ready. It never runs shell or Docker commands, launches the Host Updater or starts a Snapshot scan. It doesn’t mount the Docker socket either. Anything that needs doing on the host, you do in your own terminal.
 
-## Updating CTRoadmap
+## Keeping CTRoadmap up to date
 
-For standard Linux installations, the **Host Updater** (`ctr_update.sh`) handles application updates and maintains the host-side integration used by System Snapshot. Starting with updater v0.2.0, it can also update its own executable securely during a normal update run.
+That animated button on the top bar is trying to get your attention. Give it a click, or head to **Settings → Updates & App Data → Updates**.
 
-CTRoadmap tells you when an update is available, but **you remain in control of when anything runs on the host**. The web app never performs the update for you.
+You’ll see the version you’re running, the latest release, what’s changed, how your installation gets its updates, whether the updater’s ready and how the last host update went.
 
-Select the animated update button on the top bar or go to the following page in Settings.
+**You decide when to update.** The web app won’t get cracking halfway through your film.
 
-**Settings → Updates & App Data → Updates**
+On a standard Linux installation, the **Host Updater** (`ctr_update.sh`) updates CTRoadmap and keeps the System Snapshot integration in working order. From v0.2.0 onwards, it can securely update itself as part of the same job.
 
-The update screen shows the running version, latest available version, update method, updater status, release notes, and the result of the last host update.
-
-**Video guide to the new update process**
+**Fancy a walkthrough?**
 
 **https://youtu.be/J1XttoXelqs**
 
-### Standard Linux installations
+### The usual drill on Linux
 
-To update a standard Linux installation, run the following commands.
+Before you start, check your [backups](#data-and-backups). **There’s no automatic rollback if the application container update fails.**
+
+When an update’s available, look out for **BACKUP ATLAS + COPY UPDATE COMMAND**. It saves your current Atlas, starts downloading a time-stamped JSON copy and puts the command on your clipboard. You still need to run it on the host.
+
+For a standard Linux installation, these are the commands. If you chose a different directory, change the first line to match.
 
 ```bash
 cd ~/ctroadmap-beta
 ./ctr_update.sh
 ```
 
-If you used a custom installation directory, run the updater from that directory instead.
+**What’s going on under the bonnet?**
 
-When an update is available, CTRoadmap can provide a **BACKUP ATLAS + COPY UPDATE COMMAND** action. The application first saves the current Atlas and starts a time-stamped Atlas JSON download, then copies the appropriate command for you to run on the host.
+While you’re getting on with your day, `ctr_update.sh` does the following.
 
-On the host, `ctr_update.sh` carries out the following tasks.
+- Checks your installation, Docker and Compose configuration and host architecture.
+- Looks for a compatible, verified release of the updater itself and can install that first.
+- Makes sure two updates can’t run at once.
+- Sets up and checks the read-only `imports/` mount, keeping supported custom mounts for your data and exports.
+- Installs or repairs the verified Snapshot utilities in `tools/`, including WhosThere and the tools for local inventory and normalisation.
+- Pulls the current CTRoadmap image, recreates the container if needed and checks `/api/health`.
+- Records how the update went and whether the host integration is ready, so you can see the results in the app.
 
-- Validates the installation, Docker/Compose configuration, and supported host architecture.
-- Checks for a compatible, verified updater release and can update itself before performing the normal update.
-- Prevents overlapping updater runs.
-- Prepares and verifies the read-only `imports/` mount without discarding supported custom data and export mounts.
-- Installs or repairs the verified System Snapshot utilities under `tools/` (including WhosThere, local inventory, and normalisation tools).
-- Pulls the current CTRoadmap release image, recreates the container when needed, and verifies `/api/health`.
-- Records updater and integration status so the application can report readiness and past results.
+Already on the latest image but missing the Snapshot integration? Run the same update command to repair it.
 
-The same update command can repair missing Snapshot integration even when the app image is already current. The updater does **not** edit your Atlas, prune Docker resources, install system packages, silently use `sudo`, or relocate your installation.
+The updater leaves your Atlas alone. It doesn’t prune Docker resources, install system packages, quietly use `sudo` or move the installation. If an update fails, it preserves your persistent Atlas data and exports. Read the diagnostic information before you have another go.
 
-There is no automatic rollback of an application-container update. If an update fails, the updater preserves persistent Atlas data and exports and reports diagnostics before you retry. Verify important backups before updating.
+### Still on the old Host Updater?
 
-### Switch to the new updater once
+**Host Updater v0.1.1** has one small snag. It can’t update itself. You’ll need a one-off switch to **v0.2.0** for compatibility with CTRoadmap v0.9.
 
-If your Linux installation uses **Host Updater v0.1.1**, you’ll need to switch to **v0.2.0** for compatibility with CTRoadmap v0.9. The old updater cannot update itself. You may see one of these messages in place of the usual update button.
+You might see one of these messages where you’d usually find the update button.
 
 - **FINISH UPDATE SETUP**
 - **REPAIR REQUIRED**
 - **UPDATER REFRESH REQUIRED**
 - **LEGACY UPDATE METHOD DETECTED**
 
-**You do not need to reinstall CTRoadmap.** Follow the verified setup/repair/refresh command supplied by the update screen. The `--register-only` option installs and registers the compatible updater. It **does not** pull a new image, restart the app, change Compose or install the Snapshot tools at this stage.
+**You don’t need to reinstall CTRoadmap.** Run the verified setup, repair or refresh command shown on the update screen. Its `--register-only` option installs and registers the compatible updater. At this point it doesn’t pull a new application image, restart the app, change Compose or install the Snapshot tools.
 
-Once you’ve set up the new updater, follow these steps.
+There’s one more job to do. The first command put the updater in place. Now let it update the application.
 
-1. Return to **Settings → Updates & App Data → Updates** and choose **Check Now**.
-2. Run the normal Host Updater command shown by CTRoadmap (or run `./ctr_update.sh` from your installation directory).
-3. Let the updater complete the application update and verify/install the `imports/` integration and Snapshot tools. Future supported updater patches are handled through the normal update command.
+1. Go back to **Settings → Updates & App Data → Updates** and choose **Check Now**.
+2. Run the normal Host Updater command CTRoadmap gives you, or run `./ctr_update.sh` from your installation directory.
+3. Let it finish updating the app and setting up or checking the `imports/` mount and Snapshot tools. Future supported updater patches come through the usual update command.
 
-This also provides a recovery path for users who skipped a transition release or previously updated only their Docker container. **Updating the Docker image alone does not upgrade the host updater or enable System Snapshot.** Snapshot remains disabled until the app can verify completed host integration.
+Missed a release along the way? Updated just the Docker container last time? This procedure works in both cases. **Updating the Docker image alone doesn’t upgrade the Host Updater or enable System Snapshot.** Snapshot stays off until the app can verify the host integration.
 
-### Installations managed by a NAS or Portainer
+### Let your NAS or Portainer do the honours
 
-Do **not** switch a NAS / Portainer-managed CTRoadmap stack to the Linux host updater.
+**Do not switch a NAS or Portainer-managed stack to the Linux Host Updater.** Choose **Platform / NAS Managed** in CTRoadmap’s update settings and carry on updating through your platform as usual.
 
-Choose **Platform / NAS Managed** in CTRoadmap's update settings and continue using the normal update process for your NAS or Portainer installation.
-
-**Guidance for your platform**
+**A hand with your particular setup**
 
 **https://mariushosting.com/?s=ctroadmap**
 
-The CTRoadmap update dialogue will not offer the Linux host-updater command when the installation is set to Platform / NAS Managed. The v0.9 System Snapshot menu is also disabled for this workflow. Updating the NAS container alone does not provision the required host-side tools and mount.
+With that setting, the update window won’t offer you the Linux command. The v0.9 System Snapshot menu stays disabled too. Updating the NAS container alone doesn’t put the required host tools and mount in place.
 
-### Update checks and reminders
+### Have a gander now or leave it till tomorrow
 
-**Check Now** performs a fresh update check without permanently enabling passive checks.
+- **Check Now** checks once, there and then. It won’t switch on regular background checks.
+- **Remind Me Later** gives you 24 hours’ peace in that browser.
+- **UPDATE FAILED** takes priority if the Host Updater reports a problem. Check the error before trying again.
 
-If CTRoadmap cannot reach the update manifest, it may continue showing historical release information, but it will not treat a stale command as safe to run. Actionable update commands return only after a successful live check.
+If CTRoadmap can’t reach the update manifest, you might still see details of an earlier release. It withholds the update commands until a fresh check succeeds. Nobody wants to run last Thursday’s instructions by mistake.
 
-**Remind Me Later** snoozes the update notice for 24 hours in that browser.
+### A quick backup before you press on
 
-If the host updater reports a failed update, **UPDATE FAILED** takes priority so you can review the reported error before attempting another update.
-
-### Atlas backup before updating
-
-The update dialogue can download a time-stamped Atlas JSON backup before you run an update command.
-
-An Atlas JSON backup includes your current Atlas structure and documentation. It does **not** include every persistent file used by CTRoadmap.
-
-For a complete installation backup, see the next section.
+You can download a time-stamped Atlas JSON file from the update window before you run the command. That covers the structure of your Atlas and the documentation in it. If you want the uploaded images, settings and everything else as well, read on.
 
 ## Data and backups
 
-CTRoadmap stores persistent state outside the disposable application container so replacing or updating the container does not replace your Atlas.
+You can swap out the container and keep your Atlas. CTRoadmap stores your persistent data outside the container, which is jolly handy come update day.
 
-### Quick Atlas backup
+### Just the Atlas, cheers
 
-Use **Download Your Atlas** or **BACKUP ATLAS** from the update screen to save a portable JSON copy of your current Atlas.
+Use **Download Your Atlas** or choose **BACKUP ATLAS** on the update screen. You’ll get a portable JSON copy of your current Atlas.
 
-### Full CTRoadmap backup
+That file doesn’t include uploaded images, authentication settings, history, update state, Snapshot files or previous exports.
 
-To restore your Atlas, uploaded assets, settings, and generated files, preserve **`data/` and `exports/`**. For a more complete installation backup, also keep any important Snapshot file in `imports/`, your Compose configuration, and a custom `.env` if you use one. The `tools/` utilities can normally be reinstalled by the Host Updater.
+### The whole lot, please
 
-Run these commands from the default installation directory to create a time-stamped backup **outside** the CTRoadmap installation folder.
+To get your Atlas, uploaded files, settings and generated files back, you’ll need **`data/` and `exports/`**. Keep any important Snapshot in `imports/`, your Compose configuration and your custom `.env` file if you have one. The Host Updater can usually put the utilities in `tools/` back for you.
+
+This example creates a time-stamped backup **outside the CTRoadmap installation directory**. If you installed elsewhere, adjust the initial `cd` before running it.
 
 ```bash
 cd ~/ctroadmap-beta
@@ -330,263 +336,228 @@ cp -a data exports docker-compose.yml "$backup_dir/"
 [ ! -f .env ] || cp -a .env "$backup_dir/"
 ```
 
-For custom installations, adjust the initial `cd`. Protect backups containing local passcode or other private configuration. Keep important backups outside the CTRoadmap installation directory before uninstalling or making destructive host changes.
+**Protect backups that contain local passcode settings or other private configuration.** Keep important backups outside the installation directory before you uninstall CTRoadmap or make destructive changes on the host.
 
-**Persistent files and utilities**
+### Where did I put that again?
 
-- `data/atlas.json` — your canonical Atlas containing tiles, relationships, families, stacks, racks, Flows, Handbook settings, and saved Layers.
-- `data/history/` — persistent rolling Undo/Redo history.
-- `data/assets/icons/` — icons uploaded through the Icon Library.
-- `data/assets/handbook/` — Handbook logo assets.
-- `data/auth.json` — Local Access Passcode configuration and session state when enabled.
-- `data/update_state.json` — update settings and cached advisory state.
-- `data/host_updater_state.json` — Host Updater registration, last result, and Snapshot integration state.
-- `exports/` — generated Markdown, YAML, Mermaid, PDF, and other exported files.
-- `imports/ctr-system-snapshot.json` — the latest System Snapshot produced by the host command. Keep it if you want to review it later.
-- `tools/` — verified host-side Snapshot utilities supplied by the updater, which can normally be re-provisioned.
+- `data/atlas.json` — the master copy of your Atlas, including tiles, relationships, Families, Stacks, Racks, Flows, Handbook settings and saved Layers.
+- `data/history/` — the rolling history behind Undo and Redo.
+- `data/assets/icons/` — the icons you’ve uploaded through the Icon Library.
+- `data/assets/handbook/` — the logos you’ve added to your Handbook.
+- `data/auth.json` — your Local Access Passcode configuration and session state when protection is on.
+- `data/update_state.json` — update settings and the last update information kept in the cache.
+- `data/host_updater_state.json` — Host Updater registration, the last result and the state of the Snapshot integration.
+- `exports/` — your Markdown, YAML, Mermaid, PDF and other exported files.
+- `imports/ctr-system-snapshot.json` — the latest System Snapshot, if you’ve run the host command. Keep it if you fancy another look later.
+- `tools/` — the verified Snapshot utilities the Host Updater installs on your machine.
 
-An Atlas JSON download is intentionally portable, but it is not a complete archive of uploaded images, authentication settings, history, update state, Snapshot files, or generated exports.
-
-The toolbar provides persistent Undo and Redo for canonical Atlas edits. History survives browser and container restarts, while `data/atlas.json` remains a normal standalone Atlas that can be copied or imported independently.
+Accidentally moved half the lab while trying to shift one tile? The toolbar’s **Undo** and **Redo** history survives browser and container restarts. You can still copy or import `data/atlas.json` on its own.
 
 # Features
 
-## Local Access Passcode
+Remember that little box under the stairs? Let’s give it a name, work out what relies on it and leave a few decent notes for the poor soul who has to fix it. In all likelihood, that’ll be you in six months’ time.
 
-Local Access Passcode provides optional authentication for the CTRoadmap web interface. It is disabled until a passcode is configured in Settings.
+## Local Access Passcode — who’s allowed a look?
 
-Go to **Settings → Passcode** to manage access.
+If you’d like a bit of privacy, head to **Settings → Passcode**. Passcode protection is optional and stays off until you set a code.
 
-- Create or change the passcode.
-- Sign out the current browser.
-- Sign out all active sessions.
+From there you can do any of the following.
+
+- Set a passcode or change the one you’ve got.
+- Sign out of the current browser.
+- Sign out of all active sessions. Handy if you left the Atlas open on the family tablet.
 - Remove passcode protection.
 
-This is application-level access control for a local deployment. Continue using appropriate network and host security for any installation exposed beyond a trusted LAN or VPN.
+The passcode controls access to the web app on a local installation. If you make CTRoadmap accessible beyond a trusted LAN or VPN, make sure you secure the network and host as well.
 
-## Feature overview
+## A whistle-stop tour of the place
 
-### Canvas editor
+### Canvas — what’s connected to what?
 
-The Canvas is the main visual workspace for documenting how your home lab fits together.
+Start with a tile for that Raspberry Pi. Make it a primary node, tuck its services underneath and draw in the connections. If it turns out the entire household relies on it for DNS, you’ve just answered the question at the top of the page.
 
-- Create, edit, duplicate, delete, drag, search, and filter infrastructure tiles.
-- Model nodes, services, containers, drives, mounts, scripts, configs, secret references, flows, IoT devices, URLs, checks, and notes.
-- Designate primary nodes and arrange child tiles beneath the systems they belong to.
-- Create typed relationships and edit labels, notes, endpoints, ports, and directionality.
-- Drag a connection between Tiles to open **Create Relationship**. Choose how the Tiles relate structurally (such as parent/child or no parent link) and select the connector type. Only eligible structural choices are offered, helping prevent invalid hierarchy or Family changes.
-- Choose connector routing that may pass through tiles or route around them.
-- Lock the canvas to prevent accidental changes while navigating.
-- Document checks with command and expected-result fields without executing them.
-- Use autosave for normal Atlas edits while retaining a manual Save command when you want to save immediately.
+- Create, edit, duplicate, delete and drag tiles about. Search and filter them when the collection gets a bit lively.
+- Add nodes, services, containers, drives, mounts, scripts, configs, secret references, Flows, IoT devices, URLs, checks and notes.
+- Mark the main machines as primary nodes and arrange their child tiles beneath them.
+- Drag a connection between two tiles to open **Create Relationship**. Choose whether one is the parent of the other or there’s no parent link, then pick the connector type. You’ll only see choices that fit the hierarchy and Family rules.
+- Give each relationship a type and edit its label, notes, endpoints, ports and direction. Run lines through tiles or send them round the outside.
+- Lock the Canvas when you’re just having a nosey. Particularly useful if your trackpad has a mind of its own.
+- Record a check command and the result you’d expect. CTRoadmap won’t run it.
+- Let autosave handle everyday edits, or use **Save** when you want the change written straight away.
 
-### Flow tiles and swimlanes
+### Flows and Swimlanes — who does what, and when?
 
-Flow tiles let you document processes and operational workflows alongside the systems in your Atlas.
+“Restart it” is a perfectly good instruction until there are four things called “it” and they need restarting in a particular order. A Flow lets you spell out the job alongside the systems involved.
 
-- Add a Flow from the Tile Palette, select it, and choose **Open Flow Workspace**.
-- Build processes with editable lanes and Process, Decision, Wait, User Action, Start, End, and Note elements.
-- Drag elements between lanes and connect them into a visual workflow.
-- Link lanes to Atlas tiles or Families so the Flow can reference the systems involved.
-- Edit Flow documentation, lanes, elements, connectors, and Atlas references from the Flow workspace.
-- View a read-only Swimlane diagram inside the Handbook.
-- Export a complete Flow / Swimlane diagram as PNG.
-- Open lifecycle-locked Flows in read-only mode.
+1. Add a Flow from the **Tile Palette**, select it and choose **Open Flow Workspace**.
+2. Set up your lanes. Link each one to a tile or Family in the Atlas so it’s clear which bit of kit you’re talking about.
+3. Add **Start**, **Process**, **Decision**, **Wait**, **User Action**, **End** and **Note** elements as needed. Drag them between lanes and join them up.
+4. Edit the instructions, lanes, elements, connectors and Atlas references in the same workspace.
+5. Open the Handbook to see the read-only Swimlane diagram. You can export the whole thing as a PNG.
 
-Existing legacy step-based Flow tiles remain supported and editable. New Flow tiles use the Swimlane workspace.
+Got an older Flow made up of steps? You can still edit it. New Flows use the Swimlane workspace, and any Flow locked by its lifecycle opens read-only.
 
-Flow and check content are documentation only. CTRoadmap does not execute the procedures you document.
+You’re writing down the procedure. CTRoadmap doesn’t carry it out or run the checks for you.
 
-### Handbook
+### Handbook — something a bit more useful than a sticky note
 
-The Handbook transforms your Atlas into a structured, navigable collection of technical documentation, configuration notes, network references, and physical infrastructure records.
+A sticky note saying “ASK DAVE” is all very well until Dave’s on holiday. The **Handbook** gives you somewhere to put the answer, right alongside the kit it belongs to.
 
-- **Organised infrastructure documentation** — Browse systems by primary node, Family, hierarchy, and relationship. Navigate between Handbook entries and their corresponding Canvas Tiles, with Flow / Swimlane documentation available alongside the systems involved.
+It draws straight from your Atlas, so there’s only one set of infrastructure details to keep up to date.
 
-- **NotePages and technical documentation** — Maintain multiple named pages for individual Tiles, using Plain Text, Markdown, or Config / Code content. Organise pages with reorderable tabs and keep Snapshot-generated documentation editable after import.
+- **Find your way round.** Browse by primary node, Family, hierarchy or relationship. Hop between a Handbook entry and its Canvas tile, with the relevant Flows and Swimlane diagrams close to hand.
+- **Give each job its own page.** With **NotePages**, a tile can have several named pages. Try one for the setup, one for the config and one for “What fixed it last time”. Choose Plain Text, Markdown or Config / Code, rearrange the tabs and edit any documentation brought in by System Snapshot.
+- **Get stuck into the code.** Work on scripts and configuration files in the Handbook or open the full-page **Code Editor**. It offers syntax highlighting for 30 languages, drafts, code comparison and configuration checks. Switch drafts and you’ll keep your editing position and local history.
+- **Save yourself a bit of typing.** Use `@@` in **HyperNotes** to link to another Atlas tile in Markdown or insert a tile’s current field value into notes and code. Linked tile references work in the Handbook and compatible PDF exports.
+- **Look up an address.** The **Address Book** gathers IP addresses, domains and URLs from your documentation. Open recognised addresses from supported fields or follow the link back to the page where you wrote them down.
+- **Follow the wire.** Look up Rack equipment, physical ports, patch-panel connections, cable schedules, Drive Bays and server storage alongside the logical setup.
+- **Take a copy with you.** Export individual NotePages and code drafts as PDF, plain text, Markdown or the appropriate code or configuration file. For the full Handbook PDF, choose volumes and sections, add a cover, navigation, a hierarchical Table of Contents and bookmarks, and include the Address Book, Swimlanes, Physical Wiring or Snapshot documentation as needed.
+- **Put your stamp on it.** Add your own Handbook logo and browse the finished article in the read-only **Mobile View**.
 
-- **Integrated code and configuration editor** — Write and maintain scripts, configuration files, and other technical content in the Handbook or full-page Code Editor. Features include syntax highlighting for 30 languages, draft management, code comparison, configuration checks, and preservation of editing position and local history when switching drafts.
+### Rack View Builder — round the back with a torch
 
-- **Connected documentation with HyperNotes** — Use `@@` references to navigate between Atlas Tiles in Markdown notes or insert current Tile field values into notes and code. Linked Tile references support navigation within the Handbook and compatible PDF exports.
+The Canvas tells you which services depend on the switch. **Rack View Builder** helps you work out which of the twelve identical blue cables is the one you’re after.
 
-- **Network references and Address Book** — Collect IP addresses, domains, and URLs from documentation throughout the Atlas. Recognised addresses can be navigated directly from supported fields, with links back to their original documentation.
+- **Choose a spot.** Create a Rack and put the kit in the right rack units. Choose **Front**, **Rear** or **Both**. Link equipment to existing Atlas tiles or add components that live only in the Rack. Your Canvas hierarchy stays as it was.
+- **See if it’ll fit.** Set the supported widths and depths, preview the fit as you drag and let placement adapt to the space available. Suitable kit can sit on top of supported Racks as well.
+- **Wire it up.** Define ports, connect compatible devices and document DATA, VIDEO and POWER connections, including PoE. Trace a route through patch panels and backplanes, from one face of the Rack to the other and along several lengths of cable. Disconnect an end temporarily and the cable notes stay put.
+- **Find the other end.** Use the **Connect Table** to look up documented connections and identify the circuits involved. Select a port or a piece of equipment to highlight the connections and cable paths that go with it.
+- **Keep tabs on the drives.** Model Direct and Backplane Drive Bays and numbered server Drive slots. The storage layout stays linked to the equipment, ready to document in the Handbook.
+- **Sort out the front panels.** Use a schematic or an image for a faceplate, make ABS blanking panels and customise the fans, grilles and other details.
+- **Make it look like yours.** Choose colours, backgrounds, material finishes, handles, castors, equipment styling and artwork. You can be quite particular about the castors. We shan’t judge.
+- **Take it to the cupboard.** Check the layout on your desktop or mobile, generate Rack images and look up the equipment, wiring and storage in the Handbook and supported PDF exports.
 
-- **Physical infrastructure documentation** — Reference Rack equipment, physical ports, patch-panel connections, cable schedules, Drive Bays, and server storage alongside the logical systems documented in the Atlas.
+### Layers — clear the decks
 
-- **Flexible exports** — Export individual NotePages and code drafts as PDF, plain text, Markdown, or appropriate code/configuration files. Generate complete Handbook PDFs with a cover, navigation, hierarchical Table of Contents, bookmarks, and configurable volumes and sections, including Address Book, Swimlanes, Physical Wiring, and optional Snapshot documentation.
+Looking for the storage layout and finding every smart plug in the house? Save a Layer for the job.
 
-- **Personalisation and access** — Add a custom Handbook logo and browse documentation through the read-only Mobile View.
+Create, rename, edit or delete Layers and filter by tile type, lifecycle, Family and relationship visibility. Switch layouts where supported. Each Layer gives you another view of the same Atlas, so you can tuck the smart plugs out of sight without deleting or duplicating a thing.
 
-The Handbook works directly with your Atlas rather than maintaining a separate copy of your infrastructure documentation.
+### Planning Mode — the kit you’ve got your eye on
 
-### Rack View Builder
+You’ve measured the gap, checked the price and closed the tab very quickly. You can still plan where the new server would go.
 
-Rack View Builder provides a physical representation of your infrastructure, combining equipment placement, connectivity, storage configuration, and customisable Rack presentation.
+Create planned tiles and relationships separately from your live infrastructure. **Planning Mode** makes it clear what’s running and what’s still on the wish list. Once the kit’s in and working, promote the planned items to live.
 
-- **Equipment layout and organisation** — Create Racks and place equipment in specific rack-unit positions. Use Front, Rear, or Both views, with equipment linked to existing Atlas Tiles or created as Rack-local components without altering the Canvas hierarchy.
+### Families — keep the gang together
 
-- **Flexible equipment placement** — Configure supported equipment widths and depths, preview fitment when dragging, and use adaptive placement for available Rack space. Eligible equipment can also occupy top-mounted positions above supported Racks.
+Give related tiles a Family name and a colour. Your media server, storage and streaming services can share a patch of the Canvas, and you can use that same Family in the Handbook and Layer filters.
 
-- **Physical ports and cable connections** — Define equipment ports, connect compatible devices, and document DATA, VIDEO, and POWER connections, including PoE. Trace physical cabling through patch panels and backplanes, across Rack faces, and through multi-cable paths. Preserve cable documentation when an endpoint is temporarily disconnected.
+Move the Family or resize its boundary as you please. The relationships between its members stay intact.
 
-- **Connection tracing and identification** — Use the Connect Table to review documented connections and identify associated circuits. Selecting equipment or ports can highlight related connections and cable paths.
+### Stacks — a tidy-up without the bin bags
 
-- **Drive Bays and server storage** — Model Direct and Backplane Drive Bays, along with numbered server Drive slots. Storage arrangements remain connected to the equipment and can be documented in the Handbook.
+One node, thirty containers and barely an inch of Canvas left? Collapse sibling tiles into a compact Stack. Supported mount and child combinations can stack too.
 
-- **Custom equipment and faceplates** — Use schematic or image-based faceplates, create ABS blank panels, and customise decorative faceplate elements such as fans and grilles.
-
-- **Rack appearance and hardware** — Customise colours, backgrounds, material finishes, handles, castors, equipment appearance, and artwork to create a recognisable physical representation of your setup.
-
-- **Documentation and exports** — Inspect Rack layouts on desktop or mobile, generate Rack images, and reference equipment, wiring, and storage information from the Handbook and supported PDF exports.
-
-Physical Rack documentation complements the Canvas's logical relationships without requiring changes to the underlying system hierarchy.
-
-### Layers
-
-Layers provide saved, focused views of a larger Atlas.
-
-- Create, rename, edit, and delete saved Layers.
-- Filter by tile type, lifecycle, Family, and relationship visibility.
-- Use Layers to focus on different parts of the same Atlas without duplicating or deleting infrastructure.
-- Switch layouts where supported while keeping the underlying Atlas intact.
-
-### Planning Mode
-
-Planning Mode lets you document infrastructure changes before they actually exist.
-
-- Create planned tiles and relationships separately from live infrastructure.
-- Visually distinguish planned systems from live systems.
-- Build out future changes without presenting them as already operational.
-- Promote planned items to live when the work is complete.
-
-### Families
-
-Families visually group related parts of a larger system.
-
-- Group existing tiles into named, colour-coded Families.
-- Use Family regions on the Canvas to organise larger systems.
-- Use Family organisation throughout the Handbook and Layer filters.
-- Move or resize the visual Family without rewriting the infrastructure relationships between its members.
-
-### Stacks
-
-Stacks help reduce clutter when a Node contains many related child items.
-
-- Collapse related sibling tiles into compact visual stacks.
-- Stack supported mount-child relationships.
-- Expand, focus, and unstack items without deleting or rewriting the underlying Atlas objects.
-- Keep dense systems readable while preserving their actual relationships.
+Expand a Stack, focus on one item or unstack the lot. The underlying Atlas objects and their relationships stay exactly where you left them.
 
 ### System Snapshot & INGEST
 
-**System Snapshot** is an optional, user-initiated way to discover and document your existing infrastructure. Its host-side tools combine a single **WhosThere** LAN discovery scan with CTRoadmap's **local Linux inventory** (such as services, containers, networks, storage, and mounts), then validate and combine the findings into one Snapshot. The process is read-only: it does not alter host services or make changes to your Atlas.
+**Fancy taking stock without spending Sunday typing it all in?**
 
-1. **Collect.** In **Import → System Snapshot**, select **COPY COMMAND**, then run the provided command yourself on the Linux host in a terminal or SSH session. The web application does not launch it.
-2. **Prepare.** The host tools produce `imports/ctr-system-snapshot.json`. CTRoadmap reads this file through a read-only Docker mount. The Snapshot dialogue waits for a newer valid file and offers **REVIEW SNAPSHOT** when one arrives. You can also review the existing Snapshot later.
-3. **Review in INGEST.** Examine discovered items, select what to include, adjust proposed types and hierarchy, and resolve possible matches with existing Tiles. Information can also be inspected in the INGEST panel before approving it.
-4. **Import.** Choose **IMPORT SELECTIONS** to add approved items to the current Atlas, or explicitly select **Replace the current Atlas with this ingest** if you want replacement. Scanning alone adds nothing. You can review the changes before you import them.
+Run **System Snapshot** on your Linux host when you’re ready. It combines one **WhosThere** scan of your LAN with CTRoadmap’s **local Linux inventory** of services, containers, networks, storage and mounts. The host tools check the findings and bundle them into a single Snapshot.
 
-Snapshot always reads **`ctr-system-snapshot.json`**. It does not automatically select copies such as `ctr-system-snapshot (1).json`, maintain a scan history, or watch your network continuously. A newly generated Snapshot replaces the previous file only when it is newer. Keep renamed copies elsewhere if you want an archive. Generated Snapshot documentation can be viewed and edited in Handbook NotePages after ingest.
+Collection is read-only. It leaves your host services and Atlas untouched. Here’s how to get from “What on earth is that?” to a useful entry in the Handbook.
 
-**Availability** — On standard Linux installs, the Host Updater provisions the Snapshot tools and read-only imports mount. If that setup has not been verified (for example, after a manual Docker image-only update), **Import → System Snapshot** remains disabled and points you to the Update instructions. This v0.9 beta does not enable Snapshot in the Platform / NAS Managed workflow.
+1. **Take stock.** Go to **Import → System Snapshot** and select **COPY COMMAND**. Run the command yourself in a terminal on the Linux host or over SSH. The web app won’t start it.
+2. **Wait for the results.** The host tools write `imports/ctr-system-snapshot.json`. CTRoadmap reads it through a read-only Docker mount. When the Snapshot window spots a newer valid file, it offers **REVIEW SNAPSHOT**. You can also come back to the existing Snapshot later.
+3. **Give it the once-over.** In **INGEST**, inspect the details, choose what to bring in, adjust the proposed types and hierarchy and sort out any matches with tiles you’ve already got. That mystery box might well be the Pi you’ve just drawn.
+4. **Decide what goes in.** Choose **IMPORT SELECTIONS** to add the approved items to your current Atlas. Only choose **Replace the current Atlas with this ingest** if you intend to replace it. Running the scan alone adds nothing.
 
-### Import and export
+**A word about filenames.** CTRoadmap looks for exactly **`ctr-system-snapshot.json`**. It won’t pick up `ctr-system-snapshot (1).json` just because your browser’s helpfully put a number on the end.
 
-CTRoadmap supports several ways to back up, move, publish or share your documentation.
+Only a newer Snapshot replaces the previous file. There’s no scan history or continuous network monitoring. If you want an archive, keep renamed copies elsewhere. Once you’ve imported the results, you can read and edit the generated documentation in the Handbook’s NotePages.
 
-**Atlas backup / restore**
+**Greyed out?** On a standard Linux installation, the Host Updater sets up the Snapshot tools and read-only imports mount. Until the app can verify that setup, **Import → System Snapshot** stays disabled and points you towards the update instructions. This can happen after updating just the Docker image. The v0.9 beta doesn’t offer Snapshot under **Platform / NAS Managed**.
 
-- Download the current Atlas as a portable JSON file.
-- Import an Atlas JSON file through validation and preview before replacing the current Atlas.
+### Import and export — getting things in and out
 
-**System Snapshot / INGEST**
+**Bringing an Atlas home**
 
-- Run the opt-in host scan, review the collected items, then add selected infrastructure or replace the Atlas. See [System Snapshot & INGEST](#system-snapshot--ingest) above.
+Download your current Atlas as a portable JSON file. To put an Atlas back, import the JSON, let CTRoadmap validate it and check the preview before you confirm.
 
-**LLM Assisted Import**
+**Importing Atlas JSON replaces your current Atlas when you confirm.** If you’re looking to add a few discoveries to what’s already there, use [System Snapshot & INGEST](#system-snapshot--ingest). Run the optional scan on the host and review the results. By default, you add the items you’ve picked. You can also choose to replace the Atlas if that’s the plan.
 
-- Select **Import → LLM Assisted Import** to download CTRoadmap's **LLM Ingest Guide**.
-- Supply the guide and your existing inventory or documentation to an external LLM of your choice. Ask it to prepare an import-ready `atlas.json`, then return to **Import → Import Atlas JSON** to validate and import the result.
-- CTRoadmap does not run or contact an LLM for you. Unlike Snapshot's default Add workflow, **Atlas JSON import replaces the current Atlas** after confirmation.
+**Giving a language model the paperwork**
 
-**Documentation exports**
+1. Choose **Import → LLM Assisted Import** to download the **LLM Ingest Guide**.
+2. Give the guide and your existing inventory or documentation to an external LLM of your choice. Ask it to prepare an import-ready `atlas.json`.
+3. Come back to **Import → Import Atlas JSON**. Validate the result and give the preview a proper look before confirming replacement.
 
-- Generate Markdown, YAML, and Mermaid exports.
-- Export the complete Handbook as a formatted PDF, with options for the Address Book, Swimlanes, Snapshot documentation, and Table of Contents.
+CTRoadmap doesn’t run a language model or contact one on your behalf. You decide what you share with the external service.
 
-**Image exports**
+**Sending someone the write-up**
 
-- Export the complete active Canvas layer as a styled PNG.
-- Configure Canvas PNG title and title-card options before downloading.
-- Export a complete Flow / Swimlane diagram from its Handbook article as PNG.
+Export Markdown, YAML or Mermaid, or generate the complete Handbook as a formatted PDF. You can include the Address Book, Swimlanes, Snapshot documentation and a Table of Contents. Rather handy when someone asks for “a quick overview” of the lab.
 
-Atlas JSON contains the Atlas itself. Uploaded image assets, authentication settings, persistent history, update state, and previously generated exports are stored separately and require a full persistent-data backup if you want to preserve the entire installation.
+**Just the picture, thanks**
 
-### Mobile View
+- Export the whole active Canvas layer as a styled PNG. Choose the title and title-card options before downloading.
+- Open a Flow’s Handbook article to export the complete Flow / Swimlane diagram as a PNG.
 
-CTRoadmap includes a touch-friendly, read-only mobile interface for checking your documentation from a phone or tablet.
+If you’re moving the entire installation, take [a full backup](#data-and-backups). The Atlas JSON leaves uploaded images, authentication settings, persistent history, update state and earlier exports behind.
 
-You can browse the following areas in Mobile View.
+### Mobile View — for when you’re wedged behind the rack
 
-- Canvas
-- Handbook
-- Rack View
-- Flow / Swimlane diagrams
+It’s a long way back to the desk when you’ve just spotted a cable labelled “SPARE” that’s plugged in at both ends.
 
-Mobile View is intended for viewing and reference rather than editing, helping prevent accidental changes while checking your infrastructure away from the desktop editor.
+Open **Mobile View** on your phone or tablet to check the Canvas, Handbook, Rack View and Flow / Swimlane diagrams. It’s touch-friendly and read-only, so you can follow the cable on screen without accidentally rearranging the lab with your thumb.
 
-### Appearance
+### Appearance — give the place a lick of paint
 
-Choose between **CLASSIC** and **ZIMA** for the look of the app.
+Head to **Settings → Appearance / Themes** and take your pick of **CLASSIC** or **ZIMA**.
 
-- Use **Settings → Appearance / Themes** to change the application appearance.
-- Choose and preview Canvas themes and backgrounds before applying them.
-- Assign built-in or uploaded icons to tiles through the Icon Library.
-- Adjust Canvas and connector presentation without changing the underlying Atlas.
+- Preview Canvas themes and backgrounds before you settle on one.
+- Pick built-in icons from the **Icon Library** or upload your own and assign them to tiles.
+- Tweak the look of the Canvas and its connectors without changing the Atlas underneath.
 
-### Settings and administration
+### Settings and administration — where’s that switch again?
 
-The Settings dialogue groups the main controls into five sections.
+Open **Settings** and you’ll find five sections.
 
-- **APPEARANCE / THEMES** — application appearance, Canvas themes, backgrounds, and visual options.
-- **UPDATES & APP DATA** — update status, host-updater readiness, update checks, application metadata, and related controls.
-- **PREFERENCES** — interface and interaction preferences.
-- **DEBUG LOG** — review or export troubleshooting information.
-- **PASSCODE** — configure Local Access Passcode and session controls.
+- **APPEARANCE / THEMES** — change the app’s look, Canvas themes, backgrounds and other visual details.
+- **UPDATES & APP DATA** — check for updates, see whether the Host Updater is ready and look up the app’s status and metadata.
+- **PREFERENCES** — set up the interface and controls the way you like them.
+- **DEBUG LOG** — have a rummage through the diagnostic information or export it for troubleshooting.
+- **PASSCODE** — set the Local Access Passcode and manage signed-in sessions.
 
-Settings also provides quick links to CTRoadmap tutorial/community resources.
+There are also handy links to CTRoadmap tutorials and the community.
 
-Flow steps, check commands, and expected results are documentation only. CTRoadmap does not execute them.
+One thing you won’t find is a switch to run the procedures in your notes. Flow steps, check commands and expected results are there for reference. CTRoadmap never executes them.
 
 ## Development
 
-### Split-source development
+### Hang on, where’s the rest of the code?
 
-CTRoadmap follows an intentional **split-source / open-core development model**. The publicly available source focuses on the Canvas and diagramming functionality, while the full application—including Handbook, Rack View, and Mobile View—is developed in a private repository and distributed through the public Docker image.
+If you’ve cloned this repository and spent ten minutes looking for the Handbook, you can call off the search.
 
-The public repository is not currently a source-complete representation of the distributed application, and its diagramming code may lag behind the latest release. My goal is to progressively bring the public Canvas implementation into alignment with the shipping version while retaining flexibility around the development of additional features.
+CTRoadmap uses a **split-source / open-core** model. This public repository focuses on the Canvas and diagramming tools. I develop the full application, including the Handbook, Rack View and Mobile View, in a private repository and distribute it through the public Docker image.
 
-**Contributors** — Because the public and private codebases differ, please open an issue or discussion before undertaking substantial development intended for upstream integration.
+The public repository contains only part of what ships, and its diagramming code can lag behind the latest release. My aim is to bring the public Canvas into line with the version you’re running, a bit at a time, while keeping some flexibility over how I develop the extra features.
 
-### How I develop CTRoadmap with RailCoding
+**Fancy lending a hand?** Please open an issue or start a discussion before tackling a substantial change you’d like merged. The two codebases differ, and I’d hate for you to spend a bank holiday solving a problem I’ve already fixed at my end.
 
-I develop CTRoadmap with substantial help from the CODEX coding agent. I call my method **RailCoding**. I plan and design the work in a ChatGPT project, give CODEX the finalised build specifications and test the result thoroughly.
+### RailCoding — how I go about building the thing
 
-I break each feature down into small engineering tasks that I can review individually. My role is to establish product requirements, make design and architectural decisions, define constraints, and validate the resulting implementation.
+I do the planning and design in a ChatGPT project, turn the decisions into written build specifications and hand those to the CODEX coding agent. Then comes a fair bit of testing. I call the whole routine **RailCoding**.
 
-I usually work through five stages.
+“Sort out the Rack View” would leave rather a lot to the imagination. I’d sooner start with a question like “If I unplug one end of a cable, what happens to the notes I made about it?” That gives me something specific to build and check.
 
-1. **Plan & Specify** — Define feature behaviour, scope, constraints, and acceptance criteria in written build specifications.
-2. **Establish Guardrails** — Use project documentation, architectural references, and `AGENTS.md` instructions to guide implementation and protect existing functionality.
-3. **Implement Incrementally** — Break work into focused stages, reviewing code changes and architectural implications rather than attempting large, uncontrolled revisions.
-4. **Validate & Test** — Check data schemas, interfaces, and compatibility. Build the application and run the relevant automated and manual tests.
-5. **Review & Refine** — Investigate failures, correct regressions, verify behaviour, and document completed changes before progressing.
+Here’s the usual drill.
 
-CODEX writes 99% of the code. **People decide on the design, development priorities, testing and release approval.**
+1. **Write down the job.** I spell out what the feature should do, what’s in scope, which constraints apply and how I’ll know it’s fit to ship.
+2. **Mind the existing plumbing.** The project docs, architecture notes and `AGENTS.md` tell CODEX how things fit together and what needs to keep working.
+3. **Take it a bit at a time.** I split the work into small changes and review the code and its effect on the wider design as we go.
+4. **Give it a proper workout.** I check data schemas, interfaces and compatibility, build the application, run the relevant automated tests and try the feature by hand.
+5. **Sort out the snags.** I investigate failures, fix regressions, check the behaviour again and write up what changed before moving on.
 
-This repeatable process complements conventional software engineering. It cannot prevent every bug, but it helps me find problems before release and keeps responsibility for technical decisions clear as the project evolves.
+CODEX writes 99% of the code. **People make the design decisions, set the direction and testing priorities, and decide when a release is ready.**
 
-## Keyboard shortcuts
+Do bugs still sneak through? Of course they do. A repeatable process gives me a better chance of catching them before release. The usual software engineering practices still apply, and the responsibility for what ships stays with me.
+
+## Keyboard shortcuts — save yourself a few clicks
+
+That little shiver of satisfaction when you press `Ctrl/Cmd + S` even though autosave’s on? Perfectly normal.
 
 | Shortcut             | Action                               |
 | -------------------- | ------------------------------------ |
@@ -598,8 +569,10 @@ This repeatable process complements conventional software engineering. It cannot
 
 ## API
 
+**After a particular endpoint?** Open the reference below for the HTTP methods and paths.
+
 <details>
-<summary><strong>Advanced API reference</strong></summary>
+<summary><strong>API reference — all the gory details</strong></summary>
 
 ```text
 GET  /api/health
@@ -642,15 +615,21 @@ GET  /api/debug/log
 POST /api/debug/log/clear
 ```
 
-Supported server export formats are `markdown`, `yaml`, and `mermaid`. Handbook PDF exports use dedicated endpoints. Canvas and Flow PNG exports are generated in the browser and do not use the server export endpoint. The Snapshot endpoints read or review local data. They do **not** start scans on the host.
+The server exports `markdown`, `yaml` and `mermaid`. Handbook PDFs have their own endpoints.
+
+Looking for the Canvas or Flow PNG endpoint? You can stop scrolling. Your browser draws those images locally, so they never go through the server’s export endpoint.
+
+The Snapshot endpoints read or review local data. **They don’t start a scan on the host.**
 
 </details>
 
+## Licence — the small print
 
-## Licence
+CTRoadmap is licensed under the Apache License 2.0. You’ll find the full terms in [LICENSE](../LICENSE).
 
-CTRoadmap is licensed under the Apache License 2.0. See [LICENSE](../LICENSE).
+## Contributors — cheers to the pair of them
 
-## Contributors
 - NoobCity99
 - OpenAi CODEX
+
+Right, that’s the tour. Go and label that Raspberry Pi while you still remember what it does.

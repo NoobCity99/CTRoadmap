@@ -1,3 +1,4 @@
+import { useToolbarMenuPosition } from "./useToolbarMenuPosition";
 import { Download, FileCode2, FileImage, FileText, Loader2 } from "lucide-react";
 import type { RefObject } from "react";
 import type { ExportFormat } from "../types/atlas";
@@ -11,9 +12,11 @@ interface ExportMenuProps {
 }
 
 export function ExportMenu({ exportMenuOpen, exportMenuRef, isExporting, onExport, onToggle }: ExportMenuProps) {
+  const position = useToolbarMenuPosition();
   return (
     <div className="toolbar-menu" ref={exportMenuRef}>
       <button
+        ref={position.refs.setReference}
         className="toolbar-button"
         type="button"
         aria-haspopup="menu"
@@ -25,7 +28,7 @@ export function ExportMenu({ exportMenuOpen, exportMenuRef, isExporting, onExpor
         {isExporting ? <Loader2 className="spin" size={18} /> : <Download size={18} />} Export
       </button>
       {exportMenuOpen ? (
-        <div className="toolbar-popover" role="menu" aria-label="Export">
+        <div ref={position.refs.setFloating} style={position.floatingStyles} className="toolbar-popover" role="menu" aria-label="Export">
           <button type="button" role="menuitem" disabled={Boolean(isExporting)} onClick={() => onExport("markdown")}>
             <FileText size={16} /> Markdown
           </button>

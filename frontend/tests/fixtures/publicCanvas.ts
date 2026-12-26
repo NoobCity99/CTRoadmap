@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-export const appearanceKey = "ctroadmap.public.canvasAppearance.v2";
+export const appearanceKey = "ctroadmap.public.canvasAppearance.v3";
 export const tinyPng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1X8AAAAASUVORK5CYII=", "base64");
 
 export function canvasAtlas() {
@@ -61,8 +61,9 @@ export async function mockCanvas(page: Page, options: { missingIcon?: boolean; s
       return route.fulfill({ status: 200, contentType: "image/png", body: tinyPng });
     }
     if (path === "/api/health") return json({ status: "ok", app: "CTRoadmap" });
-    if (path === "/api/app/version") return json({ current_version: "test", build_sha: "test", build_date: "test", deployment_type: "docker", channel: "beta" });
+    if (path === "/api/app/version") return json({ current_version: "0.10.0", build_sha: "test", build_date: "test", deployment_type: "docker", channel: "beta" });
     if (path === "/api/debug/log") return json({ events: [] });
+    if (path === "/api/debug/log/clear" && request.method() === "POST") return json({ status: "ok" });
     return json({ detail: "Not found" }, 404);
   });
   return { saves, requests, atlas: () => atlas };
@@ -71,7 +72,7 @@ export async function mockCanvas(page: Page, options: { missingIcon?: boolean; s
 export async function boot(page: Page, theme = "cyber", background = "hex") {
   await page.addInitScript(({ key, theme, background }) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ version: 2, canvasThemeId: theme, canvasBackgroundId: background }));
-  }, { key: appearanceKey, theme, background });
+  }, { key: "ctroadmap.public.canvasAppearance.v2", theme, background });
   await page.goto("/");
   await expect(page.locator("section.canvas-frame")).toBeVisible();
   await expect(page.locator(".react-flow__node").last()).toBeVisible();
@@ -96,7 +97,7 @@ export async function boot(page: Page, theme = "cyber", background = "hex") {
 
 export async function openStyleEditor(page: Page) {
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByRole("button", { name: "Preview", exact: true }).click();
+  await expect(page.locator(".canvas-style-preview")).toBeVisible();
 }
 
 export async function applyStyle(page: Page, theme: string, background: string) {

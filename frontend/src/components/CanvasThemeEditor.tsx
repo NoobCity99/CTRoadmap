@@ -1,47 +1,44 @@
-import { ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   CANVAS_BACKGROUNDS,
   CANVAS_THEMES,
+  canvasStyleChanged,
   getCanvasBackground,
   getCanvasTheme,
-  DEFAULT_PUBLIC_CANVAS_APPEARANCE,
+  type AppAppearanceMode,
   type CanvasBackgroundId,
   type CanvasStyleSelection,
-  type CanvasThemeId
+  type CanvasThemeId,
 } from "../appearance";
 import { CanvasStylePreview } from "./CanvasStylePreview";
 
 interface CanvasThemeEditorProps {
   activeStyle: CanvasStyleSelection;
+  appAppearanceMode: AppAppearanceMode;
   onApply: (selection: CanvasStyleSelection) => void;
 }
 
-export function CanvasThemeEditor({ activeStyle, onApply }: CanvasThemeEditorProps) {
-  const [expanded, setExpanded] = useState(false);
+export function CanvasThemeEditor({ activeStyle, appAppearanceMode, onApply }: CanvasThemeEditorProps) {
   const [draft, setDraft] = useState<CanvasStyleSelection>(activeStyle);
 
   useEffect(() => {
     setDraft(activeStyle);
-  }, [activeStyle]);
+  }, [activeStyle, appAppearanceMode]);
 
-  const changed = draft.canvasThemeId !== activeStyle.canvasThemeId || draft.canvasBackgroundId !== activeStyle.canvasBackgroundId;
+  const changed = canvasStyleChanged(activeStyle, draft);
+  const { description } = getCanvasTheme(draft.canvasThemeId);
   const activeTheme = getCanvasTheme(activeStyle.canvasThemeId);
   const activeBackground = getCanvasBackground(activeStyle.canvasBackgroundId);
 
   return (
-    <div className={expanded ? "settings-section canvas-theme-editor canvas-theme-editor--expanded" : "settings-section canvas-theme-editor"}>
+    <div className="settings-section canvas-theme-editor">
       <div className="canvas-theme-editor__summary">
         <div>
           <div className="settings-section__title">Customize Canvas</div>
           <span>{activeTheme.label} · {activeBackground.label}</span>
         </div>
-        <button className="toolbar-button" type="button" aria-expanded={expanded} aria-controls="canvas-theme-editor-content" onClick={() => setExpanded((value) => !value)}>
-          {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-          {expanded ? "Collapse" : "Preview"}
-        </button>
       </div>
-      {expanded ? <div id="canvas-theme-editor-content" className="canvas-theme-editor__content">
+      <div className="canvas-theme-editor__content">
         <CanvasStylePreview selection={draft} />
         <label className="settings-select-field" htmlFor="canvas-theme-select">
           <span>Canvas Theme</span>
@@ -56,7 +53,7 @@ export function CanvasThemeEditor({ activeStyle, onApply }: CanvasThemeEditorPro
             {CANVAS_THEMES.map((theme) => <option key={theme.id} value={theme.id}>{theme.label}</option>)}
           </select>
         </label>
-        <div className="settings-note">{getCanvasTheme(draft.canvasThemeId).description}</div>
+        <div className="settings-note">{description}</div>
         <label className="settings-select-field" htmlFor="canvas-background-select">
           <span>Canvas Background</span>
           <select
@@ -75,15 +72,12 @@ export function CanvasThemeEditor({ activeStyle, onApply }: CanvasThemeEditorPro
           {changed ? "Unapplied changes" : "Preview matches the active Canvas Style"}
         </div>
         <div className="canvas-theme-editor__actions">
-          <button className="toolbar-button" type="button" onClick={() => setDraft({ ...DEFAULT_PUBLIC_CANVAS_APPEARANCE })}>
-            <RotateCcw size={16} /> Reset to Default
-          </button>
           <button className="toolbar-button" type="button" onClick={() => setDraft(activeStyle)}>Cancel</button>
           <button className="toolbar-button canvas-theme-editor__apply" type="button" disabled={!changed} onClick={() => onApply(draft)}>
             Apply Canvas Style
           </button>
         </div>
-      </div> : null}
+      </div>
     </div>
   );
 }

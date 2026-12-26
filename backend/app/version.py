@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 ReleaseChannel = Literal["beta", "stable"]
 
-DEFAULT_VERSION = "0.4.0-beta"
+DEFAULT_VERSION = "0.10.0"
 DEFAULT_CHANNEL: ReleaseChannel = "beta"
 
 

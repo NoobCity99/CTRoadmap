@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_PUBLIC_CANVAS_APPEARANCE,
-  PUBLIC_CANVAS_APPEARANCE_STORAGE_KEY,
-  readCanvasAppearance,
-  writeCanvasAppearance,
-  type AppearanceStorage
+  APPEARANCE_PREFERENCES_STORAGE_KEY as key,
+  applyCanvasStyleSelection, getActiveCanvasStyle, readAppearancePreferences,
+  transitionAppearanceMode, writeAppearancePreferences, type AppearanceStorage
 } from "./preferences";
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -18,57 +16,44 @@ function memoryStorage(initial: Record<string, string> = {}) {
   return { reads, storage, values, writes };
 }
 
-describe("public Canvas appearance preferences", () => {
-  it("uses Cyber and Hex defaults for fresh storage", () => {
-    expect(readCanvasAppearance(memoryStorage().storage)).toEqual(DEFAULT_PUBLIC_CANVAS_APPEARANCE);
+const previous = "ctroadmap.public.canvasAppearance.v2";
+const classic = { canvasThemeId: "cyber", canvasBackgroundId: "grid" };
+const zima = { canvasThemeId: "blueprint", canvasBackgroundId: "zima_carbon" };
+const defaults = { version: 3, appAppearanceMode: "classic", perMode: { classic } };
+
+describe("public Canvas appearance", () => {
+  it("uses the Classic default without consulting full application preferences", () => {
+    const state = memoryStorage({ "ctroadmap.appearancePreferences.v2": '{"appAppearanceMode":"zima"}' });
+    expect(readAppearancePreferences(state.storage)).toEqual(defaults);
+    expect(state.reads).toEqual([key, previous]);
   });
 
-  it("persists the public v2 preference", () => {
-    const state = memoryStorage();
-    writeCanvasAppearance(DEFAULT_PUBLIC_CANVAS_APPEARANCE, state.storage);
-    expect(state.writes).toEqual([[PUBLIC_CANVAS_APPEARANCE_STORAGE_KEY, '{"version":2,"canvasThemeId":"cyber","canvasBackgroundId":"hex"}']]);
-    expect(readCanvasAppearance(state.storage)).toEqual(DEFAULT_PUBLIC_CANVAS_APPEARANCE);
+  it("migrates public v2 without losing Classic and remembers both modes independently", () => {
+    const original = { canvasThemeId: "stellar", canvasBackgroundId: "pcb_trace" } as const;
+    const state = memoryStorage({ [previous]: JSON.stringify({ version: 2, ...original, extra: "discard" }) });
+    const migrated = readAppearancePreferences(state.storage);
+    expect(getActiveCanvasStyle(migrated)).toEqual(original);
+    const light = transitionAppearanceMode(migrated, "zima");
+    expect(getActiveCanvasStyle(light)).toEqual(zima);
+    const selected = { canvasThemeId: "nes", canvasBackgroundId: "nes_grid" } as const;
+    writeAppearancePreferences(applyCanvasStyleSelection(light, selected), state.storage);
+    expect(state.writes.map(([name]) => name)).toEqual([key]);
+    const restored = readAppearancePreferences(state.storage);
+    expect(getActiveCanvasStyle(restored)).toEqual(selected);
+    expect(getActiveCanvasStyle(transitionAppearanceMode(restored, "classic"))).toEqual(original);
   });
 
-  it.each(["not-json", "null", "[]", '{"version":2}', '{"version":1,"canvasTheme":"nes","canvasBackground":"grid"}', '{"version":2,"canvasThemeId":"missing","canvasBackgroundId":"grid"}', '{"version":2,"canvasThemeId":"nes","canvasBackgroundId":"missing"}'])(
-    "falls back for corrupt or unsupported value %s",
-    (value) => {
-      const state = memoryStorage({ [PUBLIC_CANVAS_APPEARANCE_STORAGE_KEY]: value });
-      expect(readCanvasAppearance(state.storage)).toEqual(DEFAULT_PUBLIC_CANVAS_APPEARANCE);
-    }
-  );
-
-  it("reset writes the exact public defaults", () => {
-    const state = memoryStorage();
-    writeCanvasAppearance(undefined, state.storage);
-    expect(JSON.parse(state.values.get(PUBLIC_CANVAS_APPEARANCE_STORAGE_KEY) ?? "null")).toEqual(DEFAULT_PUBLIC_CANVAS_APPEARANCE);
+  it.each(["bad-json", "null", "[]", '{"version":2}', '{"version":2,"canvasThemeId":"custom","canvasBackgroundId":"grid"}',
+    '{"version":2,"canvasThemeId":"nes","canvasBackgroundId":"missing"}',
+    JSON.stringify({ ...defaults, appAppearanceMode: "zima" }),
+    JSON.stringify({ ...defaults, perMode: { classic, zima: { ...zima, canvasThemeId: "custom" } } })
+  ])("rejects malformed or unsupported selection %s", value => {
+    expect(readAppearancePreferences(memoryStorage({ [key]: value, [previous]: value }).storage)).toEqual(defaults);
   });
 
-  it("ignores every legacy appearance key", () => {
-    const state = memoryStorage({
-      "ctroadmap.public.canvasAppearance.v1": '{"version":1,"canvasTheme":"cyber","canvasBackground":"hex"}',
-      "ctroadmap.appearancePreferences.v2": '{"appAppearanceMode":"zima"}',
-      "ctroadmap.appearancePreferences.v1": '{"canvasThemeId":"nes"}',
-      "ctroadmap.themePalette": "blueprint",
-      "ctroadmap.canvasBackground": "grid",
-      "ctroadmap.handbookThemeMode": "light"
-    });
-    expect(readCanvasAppearance(state.storage)).toEqual(DEFAULT_PUBLIC_CANVAS_APPEARANCE);
-    expect(state.reads).toEqual([PUBLIC_CANVAS_APPEARANCE_STORAGE_KEY]);
-  });
-
-  it("tolerates unavailable storage", () => {
-    const broken: AppearanceStorage = { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } };
-    expect(readCanvasAppearance(broken)).toEqual(DEFAULT_PUBLIC_CANVAS_APPEARANCE);
-    expect(() => writeCanvasAppearance(DEFAULT_PUBLIC_CANVAS_APPEARANCE, broken)).not.toThrow();
-  });
-
-  it("round-trips a chosen style and discards unrelated stored properties", () => {
-    const state = memoryStorage();
-    const style = { version: 2, canvasThemeId: "stellar", canvasBackgroundId: "pcb_trace" } as const;
-    writeCanvasAppearance(style, state.storage);
-    expect(readCanvasAppearance(state.storage)).toEqual(style);
-    state.values.set(PUBLIC_CANVAS_APPEARANCE_STORAGE_KEY, JSON.stringify({ ...style, extra: "discard" }));
-    expect(readCanvasAppearance(state.storage)).toEqual(style);
+  it("tolerates storage failure", () => {
+    const broken = { getItem() { throw Error("blocked"); }, setItem() { throw Error("blocked"); } };
+    expect(readAppearancePreferences(broken)).toEqual(defaults);
+    expect(() => writeAppearancePreferences(readAppearancePreferences(null), broken)).not.toThrow();
   });
 });

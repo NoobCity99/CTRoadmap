@@ -1,0 +1,286 @@
+/* The shared desktop header. Keep these colors independent of the Canvas theme. */
+.topbar {
+  --topbar-bg: #050709;
+  --brand-blue: #0052ff;
+  --action-blue: #003bda;
+  --action-icon: #00c5ff;
+  --planning-icon: #ffd344;
+  --toolbar-text: #fff;
+  --brand-subtitle: #347cff;
+  --divider-color: #929cae;
+  border-bottom-color: #353a42;
+  backdrop-filter: none;
+}
+
+.app-shell[data-app-appearance-mode="zima"] .topbar {
+  --topbar-bg: var(--app-topbar-bg);
+  --brand-blue: #1a2753;
+  --action-blue: var(--brand-blue);
+  --action-icon: var(--brand-blue);
+  --planning-icon: #a66b00;
+  --toolbar-text: #151828;
+  --brand-subtitle: var(--brand-blue);
+  --divider-color: #8d94ab;
+  border-bottom-color: #c9cdda;
+}
+
+.app-shell[data-app-appearance-mode="zima"] .brand-text-logo__ctr {
+  color: #000;
+}
+
+.topbar .brand:has(.brand-text-logo) {
+  --brand-inset: 12px;
+  --text-logo-width: 100%;
+  --text-logo-scale: 0.9;
+  --text-logo-offset-x: 0px;
+  --text-logo-offset-y: 0px;
+  --text-logo-subtitle-offset-x: 0px;
+  --text-logo-title-subtitle-gap: 4px;
+  --text-logo-subtitle-size: min(0.8125rem, 5.29cqi);
+  --text-logo-subtitle-color: var(--brand-subtitle);
+  --text-logo-subtitle-letter-spacing: 0;
+  --text-logo-shadow: none;
+  background: transparent;
+  padding: 4px var(--brand-inset) 1px;
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+}
+
+.topbar .brand:has(.brand-text-logo)::after {
+  content: none;
+}
+
+.topbar button.brand {
+  border: 0;
+  outline-offset: -3px;
+}
+
+.topbar button.brand[aria-pressed="true"] .brand-text-logo__ctr {
+  color: var(--brand-blue);
+}
+
+.topbar button.brand[aria-pressed="true"] :is(.brand-text-logo__roadmap, .brand-text-logo__subtitle) {
+  color: var(--text-logo-title-color);
+}
+
+.topbar .brand-text-logo__subtitle {
+  display: block;
+}
+
+.topbar .brand-text-logo {
+  transform-origin: center;
+}
+
+/* Center the lettering above the sidebar without resizing the toolbar slot. */
+@media (min-width: 921px) {
+  .topbar .brand-text-logo {
+    --text-logo-width: calc(var(--workspace-sidebar-width) / var(--text-logo-scale));
+    left: min(50%, calc(var(--workspace-sidebar-width) / 2 - var(--brand-inset)));
+    translate: -50%;
+  }
+}
+
+.topbar .brand-text-logo__title {
+  justify-content: center;
+  transform: skewX(-12deg);
+}
+
+.topbar .brand-text-logo__title > span {
+  font: 700 min(2.15rem, 14cqi)/0.85 "Goldman", sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.topbar .brand-text-logo__roadmap {
+  color: var(--brand-blue);
+}
+
+/* Removing the 1px borders leaves two more pixels for each labeled icon.
+   Preserve the intrinsic button widths, including the compact padding. */
+.app-shell .topbar button:is(.toolbar-button, .icon-button) {
+  border: 0;
+  color: var(--toolbar-text);
+  background: var(--toolbar-fill, transparent);
+  box-shadow: var(--toolbar-shadow, none);
+  transition: box-shadow 120ms ease, transform 120ms ease;
+}
+
+.topbar .toolbar-button--planning {
+  --action-icon: var(--planning-icon);
+}
+
+.topbar .toolbar-button--planning[aria-pressed="true"] {
+  --toolbar-fill: linear-gradient(180deg, rgba(88, 62, 8, 0.98), rgba(39, 27, 6, 0.96));
+  --toolbar-shadow: inset 0 0 20px rgba(251, 191, 36, 0.16), 0 0 18px rgba(251, 191, 36, 0.12);
+}
+
+.app-shell[data-app-appearance-mode="zima"] .topbar .toolbar-button--planning[aria-pressed="true"] {
+  --toolbar-fill: linear-gradient(180deg, #fff4d5, #ffe4a1);
+  --toolbar-shadow: inset 0 0 0 1px #efc471;
+}
+
+.topbar .toolbar-button > svg {
+  width: 20px;
+  height: 20px;
+  color: var(--action-icon);
+}
+
+.topbar :is(.toolbar-button--icon-only, .icon-button) > svg {
+  width: 24px;
+  height: 24px;
+  color: currentColor;
+}
+
+.app-shell .topbar button:is(.toolbar-button, .icon-button):not(:disabled):hover {
+  background: var(--toolbar-fill, transparent);
+  transform: translateY(-1px);
+  box-shadow:
+    0 9px 16px -10px var(--brand-blue),
+    0 3px 6px -4px var(--brand-blue);
+}
+
+.app-shell .topbar button:is(.toolbar-button, .icon-button):not(:disabled):is(:active, [aria-haspopup="menu"][aria-expanded="true"]) {
+  --action-icon: currentColor;
+  background: var(--action-blue);
+  color: #fff;
+  box-shadow: none;
+  transform: none;
+}
+
+.topbar button:focus-visible,
+.topbar .search-box:focus-within {
+  outline: 2px solid var(--focus-accent);
+  outline-offset: 2px;
+}
+
+/* The two dividers use the space previously occupied by the standalone check. */
+.topbar__save {
+  position: relative;
+  flex: none;
+  display: flex;
+  margin-inline-end: 16px;
+}
+
+.topbar__save::after,
+.topbar .search-box::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 30px;
+  width: 1px;
+  background: var(--divider-color);
+  pointer-events: none;
+}
+
+.topbar__save::after {
+  inset-inline-end: -13px;
+}
+
+.topbar__save .save-status {
+  position: absolute;
+  inset: auto 1px 1px auto;
+  width: 17px;
+  height: 17px;
+  color: white;
+  background: #00ac92;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--topbar-bg);
+}
+
+.topbar__save span.save-status {
+  pointer-events: none;
+}
+
+.topbar__save .save-status svg {
+  stroke-width: 3;
+}
+
+.topbar__save .save-status--dirty {
+  background: #ffc34b;
+  color: #301e02;
+}
+
+.topbar__save .save-status--saving {
+  background: var(--brand-blue);
+}
+
+.topbar__save .save-status--error {
+  background: #d6243d;
+}
+
+.topbar .search-box {
+  --search-bg: #0e1116;
+  --search-border: #616b7b;
+  --search-text: #fff;
+  --search-input-text: #fff;
+  position: relative;
+  margin-inline-start: 10px;
+}
+
+.topbar .search-box::before {
+  inset-inline-start: -11px;
+}
+
+.topbar .search-box input::placeholder {
+  color: #c8d1df;
+  opacity: 1;
+}
+
+.topbar .search-box > svg {
+  flex: none;
+  width: 21px;
+  height: 21px;
+}
+
+/* Let Search absorb the first reduction in space. The actions keep their
+   natural widths and wrap only after Search reaches its minimum. */
+@media (min-width: 921px) {
+  .topbar:has(.topbar__right > .search-box) {
+    grid-template-columns: minmax(0, max-content) minmax(min-content, 1fr);
+  }
+
+  .topbar .topbar__right {
+    justify-content: flex-end;
+  }
+
+  .topbar .topbar__right .search-box {
+    width: 190px;
+    flex-basis: min(22vw, 320px);
+  }
+
+  .topbar .topbar__right .icon-button {
+    flex: none;
+  }
+}
+
+/* Allow the public NOTICE button room beside Settings. */
+@media (min-width: 921px) and (max-width: 1519px) {
+  .topbar .topbar__actions {
+    gap: 6px;
+  }
+
+  .topbar .toolbar-button:not(.toolbar-button--icon-only) {
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 920px) {
+  .topbar .search-box {
+    margin-inline-start: 0;
+  }
+
+  .topbar .search-box::before {
+    content: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .topbar button:is(.toolbar-button, .icon-button) {
+    transition: none;
+  }
+
+  .topbar__save .spin {
+    animation: none;
+  }
+}

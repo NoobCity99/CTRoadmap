@@ -1,0 +1,671 @@
+@font-face {
+  font-family: "Play";
+  src: url("/assets/fonts/play.bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Goldman";
+  src: url("/assets/fonts/Goldman-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+.app-shell {
+  --workspace-sidebar-width: 246px;
+  --app-shell-bg: #030712;
+  --app-panel-bg: rgba(5, 12, 24, 0.88);
+  --app-panel-border: rgba(93, 166, 255, 0.18);
+  --app-topbar-bg: rgba(3, 7, 18, 0.92);
+  --app-control-bg: linear-gradient(180deg, rgba(18, 34, 54, 0.95), rgba(8, 16, 31, 0.95));
+  --app-control-border: rgba(91, 142, 196, 0.35);
+  --app-text: #e5eefb;
+  --app-muted-text: #91a4bf;
+  --app-focus: #38a3ff;
+  --panel-bg: var(--app-panel-bg);
+  --panel-border: var(--app-panel-border);
+  --topbar-bg: var(--app-topbar-bg);
+  --topbar-fade-color: var(--app-shell-bg);
+  --button-bg: var(--app-control-bg);
+  --button-border: var(--app-control-border);
+  --focus-accent: var(--app-focus);
+  color: var(--app-text);
+  background: var(--app-shell-bg);
+  height: 100vh;
+  display: grid;
+  grid-template-areas:
+    "topbar"
+    "workspace";
+  grid-template-rows: minmax(var(--topbar-height, 86px), max-content) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.app-shell[data-app-appearance-mode="zima"] {
+  --app-shell-bg: #fafaff;
+  --app-panel-bg: #fafaff;
+  --app-panel-border: transparent;
+  --app-topbar-bg: #fafaff;
+  --app-control-bg: #fafaff;
+  --app-control-border: transparent;
+  --app-text: #454547;
+  --app-muted-text: #6f7076;
+  --control-bg-rest: #fafaff;
+  --control-bg-hover: #ffffff;
+  --control-shadow-hover: 0 9px 16px -10px rgba(30, 35, 50, 0.34), 0 3px 6px -4px rgba(30, 35, 50, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  --control-shadow-pressed: 0 1px 2px rgba(30, 35, 50, 0.08);
+  --field-bg: #f2f2f5;
+  --focus-ring: #1687e8;
+  --canvas-recess-shadow:
+    inset 20px 0 28px -18px rgba(30, 35, 50, 0.38),
+    inset -20px 0 28px -18px rgba(30, 35, 50, 0.38),
+    inset 0 18px 24px -20px rgba(30, 35, 50, 0.3);
+  --zima-cursor-grab: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%230b2f5b' stroke='%23fafaff' stroke-width='1' d='M8 11.5V6.7a1.4 1.4 0 0 1 2.8 0v4.2h.4V4.8a1.4 1.4 0 1 1 2.8 0v6.1h.4V6.1a1.4 1.4 0 0 1 2.8 0v5h.4V8.3a1.4 1.4 0 0 1 2.8 0v6.1c0 3.3-2.7 6-6 6h-2.6c-1.7 0-3.2-.8-4.2-2.1l-3.2-4.2a1.35 1.35 0 0 1 2.1-1.7l1.5 1.7z'/%3E%3C/svg%3E") 8 8, grab;
+  --zima-cursor-grabbing: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%230b2f5b' stroke='%23fafaff' stroke-width='1' d='M7.8 12V7a1.35 1.35 0 0 1 2.7 0v4.5h.4V5.1a1.35 1.35 0 0 1 2.7 0v6.4h.4V6.2a1.35 1.35 0 0 1 2.7 0v5.3h.4V8.8a1.35 1.35 0 0 1 2.7 0v5.1c0 3.5-2.8 6.3-6.3 6.3h-2.2c-1.8 0-3.4-.8-4.5-2.2l-2.1-2.7a1.4 1.4 0 0 1 2.2-1.7l.4.5z'/%3E%3C/svg%3E") 8 8, grabbing;
+  --scrollbar-track: #fafaff;
+  --scrollbar-thumb: rgba(69, 69, 71, 0.12);
+  --panel-bg: var(--app-panel-bg);
+  --panel-border: var(--app-panel-border);
+  --topbar-bg: var(--app-topbar-bg);
+  --topbar-fade-color: var(--app-shell-bg);
+  --button-bg: var(--app-control-bg);
+  --button-border: var(--app-control-border);
+  --focus-accent: var(--focus-ring);
+  color: var(--app-text);
+  background: var(--app-shell-bg);
+  color-scheme: light;
+}
+
+@media (max-width: 920px) {
+  .app-shell {
+    height: auto;
+    min-height: 100vh;
+    grid-template-areas:
+      "topbar"
+      "workspace";
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
+.topbar {
+  grid-area: topbar;
+  position: relative;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px 0 0;
+  border-bottom: 1px solid var(--panel-border);
+  background: var(--topbar-bg);
+  backdrop-filter: blur(18px);
+}
+
+.topbar__main,
+.topbar__actions,
+.topbar__right {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.topbar__main {
+  gap: 12px;
+}
+
+.topbar__actions {
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 4px;
+}
+
+.topbar .toolbar-button,
+.topbar .toolbar-menu {
+  max-inline-size: 100%;
+}
+
+.topbar .toolbar-button {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+.topbar .toolbar-button svg,
+.toolbar-popover button svg {
+  flex-shrink: 0;
+}
+
+.topbar__right {
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+.brand {
+  position: relative;
+  align-self: center;
+  flex: 0 0 285px;
+  height: var(--brand-height, 84px);
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0041ba;
+}
+
+.brand {
+  --text-logo-width: 260px;
+  --text-logo-scale: 1;
+  --text-logo-offset-x: 32px;
+  --text-logo-offset-y: -1px;
+  --text-logo-ctr-size: 2.3rem;
+  --text-logo-roadmap-size: 1.9rem;
+  --text-logo-subtitle-size: 0.72rem;
+  --text-logo-title-color: #ffffff;
+  --text-logo-subtitle-color: #ffffff;
+  --text-logo-title-line-height: 0.88;
+  --text-logo-subtitle-line-height: 1;
+  --text-logo-subtitle-offset-x: -43px;
+  --text-logo-ctr-weight: 400;
+  --text-logo-roadmap-weight: 700;
+  --text-logo-subtitle-weight: 700;
+  --text-logo-ctr-letter-spacing: 1;
+  --text-logo-roadmap-letter-spacing: -0.045em;
+  --text-logo-subtitle-letter-spacing: -0.025em;
+  --text-logo-title-span-gap: -0.08em;
+  --text-logo-title-subtitle-gap: 5px;
+  --text-logo-shadow: 0 0 10px rgba(165, 165, 167, 0.32);
+}
+
+.app-shell--text-logo {
+  --topbar-height: 66px;
+  --brand-height: 64px;
+  --responsive-brand-height: 52px;
+}
+
+.brand:has(.brand-text-logo) {
+  display: grid;
+  align-items: center;
+  height: auto;
+  min-height: var(--brand-height, 84px);
+}
+
+.brand-text-logo {
+  position: relative;
+  margin-inline-start: var(--text-logo-offset-x);
+  width: min(var(--text-logo-width), calc(100% - var(--text-logo-offset-x)));
+  color: var(--text-logo-title-color);
+  transform: translateY(var(--text-logo-offset-y)) scale(var(--text-logo-scale));
+  transform-origin: left center;
+  white-space: nowrap;
+}
+
+.brand-text-logo__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--text-logo-title-span-gap);
+  line-height: var(--text-logo-title-line-height);
+  text-shadow: var(--text-logo-shadow);
+}
+
+.brand-text-logo__roadmap,
+.brand-text-logo__subtitle {
+  font-family: "Play", sans-serif;
+  font-weight: var(--text-logo-roadmap-weight);
+}
+
+.brand-text-logo__roadmap {
+  font-size: var(--text-logo-roadmap-size);
+  letter-spacing: var(--text-logo-roadmap-letter-spacing);
+}
+
+.brand-text-logo__subtitle {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-inline: max(0px, calc(0px - var(--text-logo-subtitle-offset-x) - var(--text-logo-offset-x)));
+  margin-top: var(--text-logo-title-subtitle-gap);
+  color: var(--text-logo-subtitle-color);
+  font-size: var(--text-logo-subtitle-size);
+  font-weight: var(--text-logo-subtitle-weight);
+  letter-spacing: var(--text-logo-subtitle-letter-spacing);
+  position: relative;
+  left: var(--text-logo-subtitle-offset-x);
+  line-height: var(--text-logo-subtitle-line-height);
+  text-align: center;
+  text-shadow: var(--text-logo-shadow);
+}
+
+.save-status {
+  flex: 0 0 auto;
+  max-width: 108px;
+  color: #9fb5d1;
+  font-size: 0.78rem;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.save-status--icon {
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  color: #22c55e;
+}
+
+.save-status--dirty {
+  color: #facc15;
+}
+
+.save-status--error {
+  color: #ffb4b4;
+}
+
+.search-box {
+  --search-bg: rgba(7, 15, 30, 0.94);
+  --search-border: rgba(91, 142, 196, 0.35);
+  --search-text: #8ab7e5;
+  --search-input-text: #e5eefb;
+  --search-clear-text: #9fb5d1;
+  --search-clear-bg: rgba(8, 17, 32, 0.78);
+  --search-clear-border: rgba(91, 142, 196, 0.28);
+  --search-clear-emphasis-text: #f8fafc;
+  --search-clear-emphasis-border: var(--focus-accent);
+  width: clamp(190px, 22vw, 320px);
+  margin-left: 0;
+  height: 44px;
+  min-width: 190px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--search-border);
+  border-radius: 8px;
+  background: var(--search-bg);
+  color: var(--search-text);
+}
+
+.search-box input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--search-input-text);
+}
+
+.search-box__clear {
+  width: 26px;
+  height: 26px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid var(--search-clear-border);
+  border-radius: 999px;
+  color: var(--search-clear-text);
+  background: var(--search-clear-bg);
+  padding: 0;
+}
+
+.search-box__clear:hover,
+.search-box__clear:focus-visible {
+  color: var(--search-clear-emphasis-text);
+  border-color: var(--search-clear-emphasis-border);
+}
+
+/* ZIMA keeps the clear control muted even while hovered or keyboard-focused. */
+.app-shell[data-app-appearance-mode="zima"] .search-box {
+  --search-bg: var(--field-bg);
+  --search-border: #9aa1b7;
+  --search-text: #1a2753;
+  --search-input-text: var(--app-text);
+  --search-clear-text: var(--app-muted-text);
+  --search-clear-bg: transparent;
+  --search-clear-border: transparent;
+  --search-clear-emphasis-text: var(--app-muted-text);
+  --search-clear-emphasis-border: transparent;
+}
+
+.app-shell[data-app-appearance-mode="zima"] .search-box input::placeholder {
+  color: #898a90;
+  opacity: 1;
+}
+
+.app-shell[data-app-appearance-mode="zima"] .search-box:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.app-shell[data-app-appearance-mode="zima"] .search-box__clear:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.workspace {
+  --canvas-banner-height: calc(1.5rem + 27px);
+  grid-area: workspace;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--workspace-sidebar-width) minmax(0, 1fr) 320px;
+}
+
+.app-shell[data-app-appearance-mode="zima"] .topbar,
+.app-shell[data-app-appearance-mode="zima"] .sidebar,
+.app-shell[data-app-appearance-mode="zima"] .inspector {
+  border-color: transparent;
+  color: var(--app-text);
+  background: var(--app-panel-bg);
+  box-shadow: none;
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.panel-title,
+  .settings-panel__header h2,
+  .settings-panel__header span,
+  .settings-section__title,
+  .settings-note,
+  .metadata-grid,
+  .metadata-grid strong,
+  .debug-item,
+  .debug-item div,
+  .debug-item div span,
+  .debug-item p,
+  .debug-item small,
+  .inspector label,
+  .field-editor__title,
+  .icon-editor__meta strong,
+  .icon-editor__meta span,
+  .icon-library__section-head,
+  .stack-inspector span,
+  .stack-inspector strong,
+  .stack-inspector ul,
+  .family-inspector__readout span,
+  .family-inspector__readout strong,
+  .family-inspector__members span,
+  .family-inspector__members strong,
+  .family-inspector__members ul,
+  .family-color-picker strong,
+  .filter-check,
+  .checkbox-label,
+  .checkbox-label small,
+  .empty-state,
+  .empty-state strong,
+  .canvas-context-menu span,
+  .toolbar-popover__disabled,
+  .search-result,
+  .search-result strong,
+  .search-result small,
+  .warning-empty):not(:where(.settings-backdrop, .settings-backdrop *)) {
+  color: var(--app-text);
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.settings-note, .metadata-grid, .debug-item div span, .debug-item small, .icon-editor__meta span, .icon-library__section-head, .stack-inspector span, .family-inspector__readout span, .family-inspector__members span, .search-result small, .warning-empty):not(:where(.settings-backdrop, .settings-backdrop *)) {
+  color: var(--app-muted-text);
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.settings-toggle, .settings-toggle span, .settings-select-field, .settings-select-field span):not(:where(.settings-backdrop, .settings-backdrop *)) {
+  color: var(--app-text);
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.toolbar-button,
+  .icon-button,
+  .ghost-button,
+  .small-button,
+  .mini-icon-button,
+  .sidebar-section__header,
+  .view-button,
+  .palette-cycle-button,
+  .palette-item,
+  .segmented button,
+  .search-result,
+  .toolbar-popover button,
+  .canvas-context-menu button,
+  .palette-option,
+  .app-appearance-option,
+  .icon-library__option):not(:where(.settings-backdrop, .settings-backdrop *)) {
+  border-color: transparent;
+  background: var(--control-bg-rest);
+  box-shadow: none;
+  text-shadow: none;
+  filter: none;
+  transition: background-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.toolbar-button,
+  .icon-button,
+  .ghost-button,
+  .small-button,
+  .mini-icon-button,
+  .sidebar-section__header,
+  .view-button,
+  .palette-cycle-button,
+  .palette-item,
+  .segmented button,
+  .search-result,
+  .toolbar-popover button,
+  .canvas-context-menu button,
+  .palette-option,
+  .app-appearance-option,
+  .icon-library__option):not(:disabled):hover:not(:where(.settings-backdrop, .settings-backdrop *)) {
+  background: var(--control-bg-hover);
+  box-shadow: var(--control-shadow-hover);
+  transform: translateY(-1px);
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.toolbar-button,
+  .icon-button,
+  .ghost-button,
+  .small-button,
+  .mini-icon-button,
+  .sidebar-section__header,
+  .view-button,
+  .palette-cycle-button,
+  .palette-item,
+  .segmented button,
+  .search-result,
+  .toolbar-popover button,
+  .canvas-context-menu button,
+  .palette-option,
+  .app-appearance-option,
+  .icon-library__option):not(:disabled):active:not(:where(.settings-backdrop, .settings-backdrop *)) {
+  box-shadow: var(--control-shadow-pressed);
+  transform: translateY(0);
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.toolbar-button,
+  .icon-button,
+  .ghost-button,
+  .small-button,
+  .mini-icon-button,
+  .sidebar-section__header,
+  .view-button,
+  .palette-cycle-button,
+  .palette-item,
+  .segmented button,
+  .search-result,
+  .toolbar-popover button,
+  .canvas-context-menu button,
+  .palette-option,
+  .app-appearance-option,
+  .icon-library__option):focus-visible:not(:where(.settings-backdrop, .settings-backdrop *)) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.toolbar-button, .icon-button, .ghost-button, .small-button, .mini-icon-button, .sidebar-section__header, .view-button, .segmented button, .search-result, .toolbar-popover button, .canvas-context-menu button, .app-appearance-option, .palette-item):not(:where(.settings-backdrop, .settings-backdrop *)) {
+  color: var(--app-text);
+}
+
+.app-shell[data-app-appearance-mode="zima"] .palette-item svg {
+  color: var(--tile-accent);
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.palette-item, .palette-option__swatches, .family-color-picker__swatch, .save-status, .toolbar-button--planning, .danger-button, .small-button--danger, .mini-icon-button--danger, .field-editor__remove):not(:where(.settings-backdrop, .settings-backdrop *)) {
+  filter: none;
+  text-shadow: none;
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.view-button--active, .palette-item--active, .palette-item--active-slot, .segmented .active, .search-result--active, .palette-option--active, .app-appearance-option--active, .icon-library__option--selected, .icon-button[aria-expanded="true"]):not(:where(.settings-backdrop, .settings-backdrop *)) {
+  background: #ececf1;
+  box-shadow: inset 0 0 0 1px rgba(69, 69, 71, 0.08);
+  font-weight: 850;
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.danger-button, .small-button--danger, .mini-icon-button--danger, .field-editor__remove):not(:where(.settings-backdrop, .settings-backdrop *)) {
+  color: #b42318;
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.settings-section, .field-editor, .icon-editor, .icon-library__pool, .stack-inspector > div, .family-inspector__readout, .family-inspector__members, .family-color-picker, .debug-item, .warning-empty):not(:where(.settings-backdrop, .settings-backdrop *)) {
+  border-color: transparent;
+  background: var(--app-panel-bg);
+  box-shadow: none;
+}
+
+.app-shell[data-app-appearance-mode="zima"] .warning-item {
+  background: var(--app-panel-bg);
+  color: #a15c00;
+}
+
+.app-shell[data-app-appearance-mode="zima"] .warning-item--error {
+  color: #b42318;
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.inspector input, .inspector select, .inspector textarea, .settings-inline-field input, .settings-select-field select):not(:where(.settings-backdrop, .settings-backdrop *)) {
+  border-color: transparent;
+  color: var(--app-text);
+  background: var(--field-bg);
+  box-shadow: none;
+}
+
+/* Retain the former :is() class + element specificity for both title producers. */
+.app-shell[data-app-appearance-mode="zima"] :is(input, div).title-input {
+  color: var(--app-text);
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.inspector input, .inspector textarea, .settings-inline-field input):not(:where(.settings-backdrop, .settings-backdrop *))::placeholder {
+  color: #898a90;
+  opacity: 1;
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.inspector input, .inspector select, .inspector textarea, .settings-inline-field input, .settings-select-field select):focus-within:not(:where(.settings-backdrop, .settings-backdrop *)),
+.app-shell[data-app-appearance-mode="zima"] :is(.inspector input, .inspector select, .inspector textarea, .settings-inline-field input, .settings-select-field select):focus-visible:not(:where(.settings-backdrop, .settings-backdrop *)) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.toolbar-popover, .canvas-context-menu, .react-flow__minimap) {
+  border-color: transparent;
+  color: var(--app-text);
+  background: rgba(250, 250, 255, 0.96);
+  box-shadow: 0 10px 28px rgba(30, 35, 50, 0.14);
+}
+
+.app-shell[data-app-appearance-mode="zima"] .react-flow__attribution {
+  color: var(--app-muted-text);
+  background: rgba(250, 250, 255, 0.82);
+}
+
+.app-shell[data-app-appearance-mode="zima"] .canvas-frame {
+  border: 0;
+  box-shadow: var(--canvas-recess-shadow);
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.react-flow__pane.draggable, .react-flow__node.draggable, .react-flow__node.draggable .tile-node, .palette-item:not(.palette-item--reference)) {
+  cursor: var(--zima-cursor-grab);
+}
+
+.app-shell[data-app-appearance-mode="zima"] :is(.react-flow__pane.dragging, .react-flow__node.dragging, .palette-item:not(.palette-item--reference):active) {
+  cursor: var(--zima-cursor-grabbing);
+}
+
+@media (max-width: 1180px) {
+  .app-shell {
+    --workspace-sidebar-width: 216px;
+  }
+
+  .brand:has(.brand-text-logo) {
+    min-height: var(--responsive-brand-height, 72px);
+  }
+
+  .workspace {
+    grid-template-columns: var(--workspace-sidebar-width) minmax(0, 1fr) 286px;
+  }
+
+  .brand {
+    flex-basis: 286px;
+    height: var(--responsive-brand-height, 72px);
+  }
+
+  .topbar__actions {
+    gap: 6px;
+  }
+
+  .save-status {
+    max-width: 92px;
+  }
+
+  .topbar .toolbar-button:disabled {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 920px) {
+
+  .topbar {
+    grid-template-columns: 1fr;
+    padding: 0 12px 12px 0;
+  }
+
+  .topbar__main {
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    flex: 0 1 min(286px, 100%);
+    height: var(--responsive-brand-height, 72px);
+  }
+
+  .brand::after {
+    width: 54px;
+  }
+
+  .topbar__actions,
+  .topbar__right {
+    padding-left: 12px;
+  }
+
+  .topbar__actions {
+    flex-basis: 100%;
+  }
+
+  .topbar__right {
+    width: 100%;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar,
+  .inspector {
+    max-height: none;
+    border: 0;
+  }
+}
+
+.palette-item--empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.palette-cycle-button:disabled {
+  opacity: 0.34;
+  cursor: default;
+}

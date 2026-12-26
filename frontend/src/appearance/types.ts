@@ -13,8 +13,12 @@ export interface CanvasStyleSelection {
   canvasBackgroundId: CanvasBackgroundId;
 }
 
-export interface PublicCanvasAppearanceV2 extends CanvasStyleSelection {
-  version: 2;
+export type AppAppearanceMode = "classic" | "zima";
+
+export interface AppearancePreferences {
+  version: 3;
+  appAppearanceMode: AppAppearanceMode;
+  perMode: { classic: CanvasStyleSelection; zima?: CanvasStyleSelection };
 }
 
 export interface CanvasThemeVisuals {
@@ -100,7 +104,7 @@ export interface LinkVisualTokens {
 }
 
 export interface AppearanceDebugEvent {
-  action: "settings.canvas_style";
+  action: "settings.canvas_style" | "settings.app_appearance";
   message: string;
   context: Record<string, unknown>;
 }

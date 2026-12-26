@@ -25,7 +25,7 @@ import { Inspector } from "./components/Inspector";
 import { LeftSidebar, type CollapsedPaletteEntry, type PaletteEntry, type SidebarSectionId, type SidebarState } from "./components/LeftSidebar";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { TopBar } from "./components/TopBar";
-import { getCanvasTheme, useAppearancePreferences, type AppearanceDebugEvent } from "./appearance";
+import { useAppearancePreferences, type AppearanceDebugEvent } from "./appearance";
 import {
   clearBackendDebugLog,
   downloadAtlasJson,
@@ -147,7 +147,10 @@ function AtlasEditor() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [resetMenuOpen, setResetMenuOpen] = useState(false);
-  const [viewBarOpen, setViewBarOpen] = useState(true);
+  const [isMiniMapHidden, setIsMiniMapHidden] = useCanvasPreference("miniMapHidden");
+  const [isCanvasDataBadgesHidden, setIsCanvasDataBadgesHidden] = useCanvasPreference("canvasDataBadgesHidden");
+  const [isConnectorLabelsHidden, setIsConnectorLabelsHidden] = useCanvasPreference("connectorLabelsHidden");
+  const [isPlanningModeHidden, setIsPlanningModeHidden] = useCanvasPreference("planningModeHidden");
   const [appMode, setAppMode] = useState<AppMode>("live");
   const [sidebarState, setSidebarState] = useState<SidebarState>(() => getStoredSidebarState());
   const [stackContextMenu, setStackContextMenu] = useState<StackContextMenuView | null>(null);
@@ -171,8 +174,8 @@ function AtlasEditor() {
     (event: AppearanceDebugEvent) => appendDebugEvent(event.action, event.message, "info", event.context),
     [appendDebugEvent]
   );
-  const { appearance, applyCanvasStyle } = useAppearancePreferences({ onDebugEvent: handleAppearanceDebugEvent });
-  const { canvasThemeId, canvasBackgroundId } = appearance;
+  const { activeCanvasStyle, appAppearanceMode, setAppAppearanceMode, canvasTheme, applyCanvasStyle } = useAppearancePreferences({ onDebugEvent: handleAppearanceDebugEvent });
+  const { canvasThemeId, canvasBackgroundId } = activeCanvasStyle;
 
   const closeSettings = useCallback(() => {
     setSettingsOpen(false);
@@ -370,12 +373,19 @@ function AtlasEditor() {
 
   const collapsedPaletteEntries = useMemo<CollapsedPaletteEntry[]>(() => {
     const activeIndex = normalizePaletteIndex(sidebarState.paletteIndex);
+    if (sidebarState.disableInfinitePaletteScroll) {
+      return [
+        { slot: "previous", entry: activeIndex > 0 ? PALETTE_ENTRIES[activeIndex - 1] : null, interactive: false },
+        { slot: "active", entry: PALETTE_ENTRIES[activeIndex], interactive: true },
+        { slot: "next", entry: activeIndex < PALETTE_ENTRIES.length - 1 ? PALETTE_ENTRIES[activeIndex + 1] : null, interactive: false }
+      ];
+    }
     return [
       { slot: "previous", entry: PALETTE_ENTRIES[normalizePaletteIndex(activeIndex - 1)], interactive: false },
       { slot: "active", entry: PALETTE_ENTRIES[activeIndex], interactive: true },
       { slot: "next", entry: PALETTE_ENTRIES[normalizePaletteIndex(activeIndex + 1)], interactive: false }
     ];
-  }, [sidebarState.paletteIndex]);
+  }, [sidebarState.disableInfinitePaletteScroll, sidebarState.paletteIndex]);
 
   const lifecycleCounts = useMemo(() => getLifecycleCounts(atlas), [atlas]);
 
@@ -559,7 +569,17 @@ function AtlasEditor() {
   const cycleCollapsedPalette = useCallback((delta: number) => {
     setSidebarState((current) => ({
       ...current,
-      paletteIndex: normalizePaletteIndex(current.paletteIndex + delta)
+      paletteIndex: current.disableInfinitePaletteScroll
+        ? clampPaletteIndex(current.paletteIndex + delta)
+        : normalizePaletteIndex(current.paletteIndex + delta)
+    }));
+  }, []);
+
+  const handleDisableInfinitePaletteScrollChange = useCallback((disabled: boolean) => {
+    setSidebarState((current) => ({
+      ...current,
+      disableInfinitePaletteScroll: disabled,
+      paletteIndex: disabled ? clampPaletteIndex(current.paletteIndex) : normalizePaletteIndex(current.paletteIndex)
     }));
   }, []);
 
@@ -1037,7 +1057,7 @@ function AtlasEditor() {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
       if (!target.closest(".react-flow__pane, .react-flow__renderer")) return;
-      if (target.closest(".react-flow__node, .react-flow__edge, .react-flow__controls, .react-flow__minimap, button, input, textarea, select")) return;
+      if (target.closest(".react-flow__node, .react-flow__edge, .canvas-wedge-menus, .react-flow__minimap, button, input, textarea, select")) return;
       void fitView(FIT_VIEW_OPTIONS);
       appendDebugEvent("canvas.fit_view", "Blank canvas double-click fit view", "info", getCanvasDebugContext({ trigger: "double_click" }));
     },
@@ -1628,7 +1648,7 @@ function AtlasEditor() {
     return "Saved";
   }, [isDirty, isSaving, lastSaveError, lastSavedAt]);
 
-  const saveStatusClass = lastSaveError ? "save-status save-status--error" : isDirty ? "save-status save-status--dirty" : "save-status";
+  const saveState = lastSaveError ? "error" : isSaving ? "saving" : isDirty ? "dirty" : "saved";
 
   if (!atlas) {
     return (
@@ -1640,17 +1660,18 @@ function AtlasEditor() {
   }
 
   return (
-    <div className="app-shell" data-canvas-theme={canvasThemeId} data-canvas-theme-variant={getCanvasTheme(canvasThemeId).variant}>
+    <div className="app-shell app-shell--text-logo" data-app-appearance-mode={appAppearanceMode} data-canvas-theme={canvasThemeId} data-canvas-theme-variant={canvasTheme.variant}>
       <TopBar
+        appAppearanceMode={appAppearanceMode}
+        isPlanningModeHidden={isPlanningModeHidden}
         appMode={appMode}
         exportMenuOpen={exportMenuOpen}
         exportMenuRef={exportMenuRef}
         fileInputRef={fileInputRef}
         isExporting={isExporting}
-        isSaving={isSaving}
         resetMenuOpen={resetMenuOpen}
         resetMenuRef={resetMenuRef}
-        saveStatusClass={saveStatusClass}
+        saveState={saveState}
         saveStatusText={saveStatusText}
         searchInputRef={searchInputRef}
         settingsButtonRef={settingsButtonRef}
@@ -1726,7 +1747,9 @@ function AtlasEditor() {
           searchTerm={searchTerm}
           stackContextMenu={stackContextMenu}
           status={status}
-          viewBarOpen={viewBarOpen}
+          isMiniMapHidden={isMiniMapHidden}
+          isCanvasDataBadgesHidden={isCanvasDataBadgesHidden}
+          isConnectorLabelsHidden={isConnectorLabelsHidden}
           views={atlas.views}
           visibleLinks={visibleLinks}
           visibleTiles={visibleTiles}
@@ -1758,7 +1781,6 @@ function AtlasEditor() {
           onSelectView={handleSelectView}
           onStackMountChildren={handleStackMountChildren}
           onStackSiblings={handleStackSiblings}
-          onToggleViewBar={() => setViewBarOpen((open) => !open)}
           onUnstack={handleUnstack}
         />
 
@@ -1792,8 +1814,21 @@ function AtlasEditor() {
           onClearDebugLog={handleClearDebugLog}
           onClose={closeSettings}
           onExportDebugLog={handleExportDebugLog}
-          activeStyle={appearance}
-          onApplyCanvasStyle={(selection) => {
+          appAppearanceMode={appAppearanceMode}
+          canvasStyle={activeCanvasStyle}
+          onAppAppearanceModeChange={setAppAppearanceMode}
+          disableInfinitePaletteScroll={sidebarState.disableInfinitePaletteScroll}
+          isMiniMapHidden={isMiniMapHidden}
+          isCanvasDataBadgesHidden={isCanvasDataBadgesHidden}
+          isConnectorLabelsHidden={isConnectorLabelsHidden}
+          isPlanningModeHidden={isPlanningModeHidden}
+          planningActive={appMode === "planning"}
+          onDisableInfinitePaletteScrollChange={handleDisableInfinitePaletteScrollChange}
+          onMiniMapHiddenChange={setIsMiniMapHidden}
+          onCanvasDataBadgesHiddenChange={setIsCanvasDataBadgesHidden}
+          onConnectorLabelsHiddenChange={setIsConnectorLabelsHidden}
+          onPlanningModeHiddenChange={setIsPlanningModeHidden}
+          onCanvasStyleApply={(selection) => {
             applyCanvasStyle(selection);
             setStatus("Canvas style applied");
           }}
@@ -1809,6 +1844,27 @@ function chooseTileType(fallback: TileType): TileType | null {
   return TILE_TYPES.includes(value as TileType) ? (value as TileType) : fallback;
 }
 
+function getStoredBooleanPreference(storageKey: string): boolean {
+  try {
+    return window.localStorage.getItem(storageKey) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function useCanvasPreference(name: string) {
+  const key = `ctroadmap.public.${name}`;
+  const [enabled, setEnabled] = useState(() => getStoredBooleanPreference(key));
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(key, String(enabled));
+    } catch {
+      // The preference still applies for this session.
+    }
+  }, [key, enabled]);
+  return [enabled, setEnabled] as const;
+}
+
 function defaultSidebarState(): SidebarState {
   return {
     collapsed: {
@@ -1817,6 +1873,7 @@ function defaultSidebarState(): SidebarState {
       filters: true,
       relationships: true
     },
+    disableInfinitePaletteScroll: false,
     paletteIndex: 0
   };
 }
@@ -1832,6 +1889,7 @@ function getStoredSidebarState(): SidebarState {
         ...fallback.collapsed,
         ...(parsed.collapsed ?? {})
       },
+      disableInfinitePaletteScroll: parsed.disableInfinitePaletteScroll === true,
       paletteIndex: normalizePaletteIndex(Number(parsed.paletteIndex ?? fallback.paletteIndex))
     };
   } catch {
@@ -1869,6 +1927,11 @@ function normalizePaletteIndex(index: number): number {
   const count = PALETTE_ENTRIES.length;
   if (!Number.isFinite(index) || count === 0) return 0;
   return ((Math.trunc(index) % count) + count) % count;
+}
+
+function clampPaletteIndex(index: number): number {
+  if (!Number.isFinite(index) || PALETTE_ENTRIES.length === 0) return 0;
+  return Math.max(0, Math.min(PALETTE_ENTRIES.length - 1, Math.trunc(index)));
 }
 
 function chooseLinkType(fallback: LinkType): LinkType | null {
@@ -1914,8 +1977,3 @@ function formatSaveTime(date: Date): string {
 }
 
 export default App;
-
-
-
-
-

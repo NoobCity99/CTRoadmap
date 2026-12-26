@@ -42,7 +42,7 @@ test("boots directly into the Canvas fork and retains core controls", async ({ p
   const api = await mockApi(page);
   await page.goto("/", { waitUntil: "domcontentloaded", timeout: 120_000 });
   await expect(page.locator(".canvas-frame")).toBeVisible();
-  await expect(page.locator(".brand__logo")).toHaveAttribute("src", "/brand/ctroadmap-topbar-logo.png");
+  await expect(page.getByRole("button", { name: "Swap CTRoadmap logo colors" })).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByText("Primary Node", { exact: true })).toBeVisible();
   await expect(page.getByText("Core Family", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Planning Mode" })).toBeVisible();
@@ -50,18 +50,17 @@ test("boots directly into the Canvas fork and retains core controls", async ({ p
   expect(api.requests.some((request) => /\/api\/(auth|app\/update|assets\/icons)/.test(request))).toBeFalsy();
 
   await page.getByRole("button", { name: "Settings" }).click();
-  await expect(page.getByText("Cyber · Hex", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Preview" }).click();
-  const savesBeforeReset = api.saveCount();
-  await page.getByRole("button", { name: "Reset to Default" }).click();
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("ctroadmap.public.canvasAppearance.v2"))).toBe('{"version":2,"canvasThemeId":"cyber","canvasBackgroundId":"hex"}');
-  expect(api.saveCount()).toBe(savesBeforeReset);
+  await expect(page.getByText("Cyber · Grid", { exact: true })).toBeVisible();
+  const savesBeforeEdit = api.saveCount();
+  await expect(page.locator(".canvas-style-preview")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Apply Canvas Style" })).toBeDisabled();
+  expect(api.saveCount()).toBe(savesBeforeEdit);
 
   await page.getByRole("dialog", { name: "Settings" }).getByLabel("Close settings").click();
   await page.getByRole("button", { name: "Tile Palette" }).click();
   await page.getByTitle("Click to create Service; drag onto the map to place it.").click();
   await expect(page.locator('.inspector input[value="NEW SERVICE 1"]')).toBeVisible();
-  await expect.poll(api.saveCount).toBeGreaterThan(savesBeforeReset);
+  await expect.poll(api.saveCount).toBeGreaterThan(savesBeforeEdit);
 });
 
 test("Load Demo invalid response preserves the current atlas", async ({ page }) => {

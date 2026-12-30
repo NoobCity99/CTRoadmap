@@ -38,6 +38,8 @@
   <a href="#features"><strong>FEATURES</strong></a>
   &nbsp;&nbsp; | &nbsp;&nbsp;
   <a href="#development"><strong>DEVELOPMENT</strong></a>
+  &nbsp;&nbsp; | &nbsp;&nbsp;
+  <a href="https://github.com/NoobCity99/CTRoadmap/wiki"><strong>WIKI</strong></a>
 </p>
 
 CTRoadmap is a self-hosted Diagram & Documentation tool for your **HOMELAB** via nodes, services, storage, scripts, configs, URLs, and operational relationships. Meant to be a step up from PowerPoint or other *diagram* apps, CTR intentionally a NON-INTEGRATED, stand-alone repository of your system. It does not montior or control your homelab. Just Document.  It is a Docker-served browser webapp that saves your system documentation to an atlas.json file.
@@ -354,212 +356,23 @@ The toolbar provides persistent Undo and Redo for canonical Atlas edits. History
 
 # FEATURES
 
-## Local Access Passcode
+All three workspaces in the full Docker app share one **Atlas**. The optional [Local Access Passcode](https://github.com/NoobCity99/CTRoadmap/wiki/Managing-Local-Access) is off by default. Protect the host and network even when sign-in is enabled.
 
-Local Access Passcode provides optional authentication for the CTRoadmap web interface. It is disabled until a passcode is configured in Settings.
+*(Links below redirect to CTR WIKI)*
 
-From **Settings → Passcode**, you can:
+## [Canvas](https://github.com/NoobCity99/CTRoadmap/wiki/Canvas)
 
-- create or change the passcode;
-- sign out the current browser;
-- sign out all active sessions;
-- remove passcode protection.
+[Create your first Atlas](https://github.com/NoobCity99/CTRoadmap/wiki/Creating-Your-First-Atlas) by mapping a server and the services it hosts. See which services share storage and use [Planning Mode](https://github.com/NoobCity99/CTRoadmap/wiki/Planning-Changes) to sketch a migration alongside your current setup.
 
-This is application-level access control for a local deployment. Continue using appropriate network and host security for any installation exposed beyond a trusted LAN or VPN.
+Review a [System Snapshot](https://github.com/NoobCity99/CTRoadmap/wiki/System-Snapshot) in [INGEST](https://github.com/NoobCity99/CTRoadmap/wiki/Reviewing-a-Snapshot-in-INGEST) to add selected items. [Importing Atlas JSON](https://github.com/NoobCity99/CTRoadmap/wiki/Restoring-or-Replacing-an-Atlas) **replaces the current Atlas** after confirmation.
 
-## Features
+## [Handbook](https://github.com/NoobCity99/CTRoadmap/wiki/Handbook)
 
-### Canvas Editor
+Look up a service to find its [configuration files](https://github.com/NoobCity99/CTRoadmap/wiki/Working-with-Code-Notes) and [recovery notes](https://github.com/NoobCity99/CTRoadmap/wiki/Writing-Notes-and-HyperNotes). Document who handles each step with [Flows and Swimlanes](https://github.com/NoobCity99/CTRoadmap/wiki/Flows-and-Swimlanes), then [export a PDF](https://github.com/NoobCity99/CTRoadmap/wiki/Exporting-the-Handbook) for offline use. CTRoadmap never runs the procedures or checks you document.
 
-The Canvas is the main visual workspace for documenting how your homelab fits together.
+## [Rack View](https://github.com/NoobCity99/CTRoadmap/wiki/Rack-View)
 
-- Create, edit, duplicate, delete, drag, search, and filter infrastructure tiles.
-- Model nodes, services, containers, drives, mounts, scripts, configs, secret references, flows, IoT devices, URLs, checks, and notes.
-- Designate primary nodes and arrange child tiles beneath the systems they belong to.
-- Create typed relationships and edit labels, notes, endpoints, ports, and directionality.
-- Drag a connection between Tiles to open **Create Relationship**; choose how the Tiles relate structurally (such as parent/child or no parent link) and select the connector type. Only eligible structural choices are offered, helping prevent invalid hierarchy or Family changes.
-- Choose connector routing that may pass through tiles or route around them.
-- Lock the canvas to prevent accidental changes while navigating.
-- Document checks with command and expected-result fields without executing them.
-- Use autosave for normal Atlas edits while retaining a manual Save command when you want to save immediately.
-
-### Flow Tiles And Swimlanes
-
-Flow tiles let you document processes and operational workflows alongside the systems in your Atlas.
-
-- Add a Flow from the Tile Palette, select it, and choose **Open Flow Workspace**.
-- Build processes with editable lanes and Process, Decision, Wait, User Action, Start, End, and Note elements.
-- Drag elements between lanes and connect them into a visual workflow.
-- Link lanes to Atlas tiles or Families so the Flow can reference the systems involved.
-- Edit Flow documentation, lanes, elements, connectors, and Atlas references from the Flow workspace.
-- View a read-only Swimlane diagram inside the Handbook.
-- Export a complete Flow / Swimlane diagram as PNG.
-- Open lifecycle-locked Flows in read-only mode.
-
-Existing legacy step-based Flow tiles remain supported and editable. New Flow tiles use the Swimlane workspace.
-
-Flow and check content are documentation only. CTRoadmap does not execute the procedures you document.
-
-### Handbook
-
-The Handbook transforms your Atlas into a structured, navigable collection of technical documentation, configuration notes, network references, and physical infrastructure records.
-
-- **Organized infrastructure documentation:** Browse systems by primary node, Family, hierarchy, and relationship. Navigate between Handbook entries and their corresponding Canvas Tiles, with Flow / Swimlane documentation available alongside the systems involved.
-
-- **NotePages and technical documentation:** Maintain multiple named pages for individual Tiles, using Plain Text, Markdown, or Config / Code content. Organize pages with reorderable tabs and keep Snapshot-generated documentation editable after import.
-
-- **Integrated code and configuration editor:** Write and maintain scripts, configuration files, and other technical content in the Handbook or full-page Code Editor. Features include syntax highlighting for 30 languages, draft management, code comparison, configuration checks, and preservation of editing position and local history when switching drafts.
-
-- **Connected documentation with HyperNotes:** Use `@@` references to navigate between Atlas Tiles in Markdown notes or insert current Tile field values into notes and code. Linked Tile references support navigation within the Handbook and compatible PDF exports.
-
-- **Network references and Address Book:** Collect IP addresses, domains, and URLs from documentation throughout the Atlas. Recognized addresses can be navigated directly from supported fields, with links back to their original documentation.
-
-- **Physical infrastructure documentation:** Reference Rack equipment, physical ports, patch-panel connections, cable schedules, Drive Bays, and server storage alongside the logical systems documented in the Atlas.
-
-- **Flexible exports:** Export individual NotePages and code drafts as PDF, plain text, Markdown, or appropriate code/configuration files. Generate complete Handbook PDFs with a cover, navigation, hierarchical Table of Contents, bookmarks, and configurable volumes and sections, including Address Book, Swimlanes, Physical Wiring, and optional Snapshot documentation.
-
-- **Personalization and access:** Add a custom Handbook logo and browse documentation through the read-only Mobile View.
-
-The Handbook works directly with your Atlas rather than maintaining a separate copy of your infrastructure documentation.
-
-### Rack View Builder
-
-Rack View Builder provides a physical representation of your infrastructure, combining equipment placement, connectivity, storage configuration, and customizable Rack presentation.
-
-- **Equipment layout and organization:** Create Racks and place equipment in specific rack-unit positions. Use Front, Rear, or Both views, with equipment linked to existing Atlas Tiles or created as Rack-local components without altering the Canvas hierarchy.
-
-- **Flexible equipment placement:** Configure supported equipment widths and depths, preview fitment when dragging, and use adaptive placement for available Rack space. Eligible equipment can also occupy top-mounted positions above supported Racks.
-
-- **Physical ports and cable connections:** Define equipment ports, connect compatible devices, and document DATA, VIDEO, and POWER connections, including PoE. Trace physical cabling through patch panels and backplanes, across Rack faces, and through multi-cable paths. Preserve cable documentation when an endpoint is temporarily disconnected.
-
-- **Connection tracing and identification:** Use the Connect Table to review documented connections and identify associated circuits. Selecting equipment or ports can highlight related connections and cable paths.
-
-- **Drive Bays and server storage:** Model Direct and Backplane Drive Bays, along with numbered server Drive slots. Storage arrangements remain connected to the equipment and can be documented in the Handbook.
-
-- **Custom equipment and faceplates:** Use schematic or image-based faceplates, create ABS blank panels, and customize decorative faceplate elements such as fans and grilles.
-
-- **Rack appearance and hardware:** Customize colors, backgrounds, material finishes, handles, casters, equipment appearance, and artwork to create a recognizable physical representation of your setup.
-
-- **Documentation and exports:** Inspect Rack layouts on desktop or mobile, generate Rack images, and reference equipment, wiring, and storage information from the Handbook and supported PDF exports.
-
-Physical Rack documentation complements the Canvas's logical relationships without requiring changes to the underlying system hierarchy.
-
-### Layers
-
-Layers provide saved, focused views of a larger Atlas.
-
-- Create, rename, edit, and delete saved Layers.
-- Filter by tile type, lifecycle, Family, and relationship visibility.
-- Use Layers to focus on different parts of the same Atlas without duplicating or deleting infrastructure.
-- Switch layouts where supported while keeping the underlying Atlas intact.
-
-### Planning Mode
-
-Planning Mode lets you document infrastructure changes before they actually exist.
-
-- Create planned tiles and relationships separately from live infrastructure.
-- Visually distinguish planned systems from live systems.
-- Build out future changes without presenting them as already operational.
-- Promote planned items to live when the work is complete.
-
-### Families
-
-Families visually group related parts of a larger system.
-
-- Group existing tiles into named, color-coded Families.
-- Use Family regions on the Canvas to organize larger systems.
-- Use Family organization throughout the Handbook and Layer filters.
-- Move or resize the visual Family without rewriting the infrastructure relationships between its members.
-
-### Stacks
-
-Stacks help reduce clutter when a Node contains many related child items.
-
-- Collapse related sibling tiles into compact visual stacks.
-- Stack supported mount-child relationships.
-- Expand, focus, and unstack items without deleting or rewriting the underlying Atlas objects.
-- Keep dense systems readable while preserving their actual relationships.
-
-### System Snapshot & INGEST
-
-**System Snapshot** is an optional, user-initiated way to discover and document your existing infrastructure. Its host-side tools combine a single **WhosThere** LAN discovery scan with CTRoadmap's **local Linux inventory** (such as services, containers, networks, storage, and mounts), then validate and combine the findings into one Snapshot. The process is read-only: it does not alter host services or make changes to your Atlas.
-
-1. **Collect:** In **Import → System Snapshot**, select **COPY COMMAND**, then run the provided command yourself on the Linux host in a terminal or SSH session. The web application does not launch it.
-2. **Prepare:** The host tools produce `imports/ctr-system-snapshot.json`. CTRoadmap reads this file through a read-only Docker mount; the Snapshot dialog waits for a newer valid file and offers **REVIEW SNAPSHOT** when one arrives. You can also review the existing Snapshot later.
-3. **Review in INGEST:** Examine discovered items, select what to include, adjust proposed types and hierarchy, and resolve possible matches with existing Tiles. Information can also be inspected in the INGEST panel before approving it.
-4. **Import:** Choose **IMPORT SELECTIONS** to add approved items to the current Atlas, or explicitly select **Replace the current Atlas with this ingest** if you want replacement. Nothing is added just by running a scan; import is an intentional, reviewable Atlas edit.
-
-Snapshot uses one fixed handoff filename: **`ctr-system-snapshot.json`**. It does not automatically select copies such as `ctr-system-snapshot (1).json`, maintain a scan history, or watch your network continuously. A newly generated Snapshot replaces the previous file only when it is newer; keep renamed copies elsewhere if you want an archive. Generated Snapshot documentation can be viewed and edited in Handbook NotePages after ingest.
-
-**Availability:** On standard Linux installs, the Host Updater provisions the Snapshot tools and read-only imports mount. If that setup has not been verified (for example, after a manual Docker image-only update), **Import → System Snapshot** remains disabled and points you to the Update instructions. This v0.9 beta does not enable Snapshot in the Platform / NAS Managed workflow.
-
-### Import And Export
-
-CTRoadmap supports several ways to back up, move, publish, or share your documentation.
-
-**Atlas backup / restore**
-
-- Download the current Atlas as a portable JSON file.
-- Import an Atlas JSON file through validation and preview before replacing the current Atlas.
-
-**System Snapshot / INGEST**
-
-- Run the opt-in host scan, review the collected items, then add selected infrastructure or replace the Atlas. See [System Snapshot & INGEST](#system-snapshot--ingest) above.
-
-**LLM Assisted Import**
-
-- Select **Import → LLM Assisted Import** to download CTRoadmap's **LLM Ingest Guide**.
-- Supply the guide and your existing inventory or documentation to an external LLM of your choice. Ask it to prepare an import-ready `atlas.json`, then return to **Import → Import Atlas JSON** to validate and import the result.
-- CTRoadmap does not run or contact an LLM for you. Unlike Snapshot's default Add workflow, **Atlas JSON import replaces the current Atlas** after confirmation.
-
-**Documentation exports**
-
-- Generate Markdown, YAML, and Mermaid exports.
-- Export the complete Handbook as a formatted PDF, with options for the Address Book, Swimlanes, Snapshot documentation, and Table of Contents.
-
-**Image exports**
-
-- Export the complete active Canvas layer as a styled PNG.
-- Configure Canvas PNG title and title-card options before downloading.
-- Export a complete Flow / Swimlane diagram from its Handbook article as PNG.
-
-Atlas JSON contains the Atlas itself. Uploaded image assets, authentication settings, persistent history, update state, and previously generated exports are stored separately and require a full persistent-data backup if you want to preserve the entire installation.
-
-### Mobile View
-
-CTRoadmap includes a touch-friendly, read-only mobile interface for checking your documentation from a phone or tablet.
-
-Mobile View can browse:
-
-- Canvas
-- Handbook
-- Rack View
-- Flow / Swimlane diagrams
-
-Mobile View is intended for viewing and reference rather than editing, helping prevent accidental changes while checking your infrastructure away from the desktop editor.
-
-### Appearance
-
-CTRoadmap provides two application appearance modes: **CLASSIC** and **ZIMA**.
-
-- Use **Settings → Appearance / Themes** to change the application appearance.
-- Choose and preview Canvas themes and backgrounds before applying them.
-- Assign built-in or uploaded icons to tiles through the Icon Library.
-- Adjust Canvas and connector presentation without changing the underlying Atlas.
-
-### Settings And Admin
-
-Settings opens as a central modal with the major controls grouped into clear sections:
-
-- **APPEARANCE / THEMES** — application appearance, Canvas themes, backgrounds, and visual options.
-- **UPDATES & APP DATA** — update status, host-updater readiness, update checks, application metadata, and related controls.
-- **PREFERENCES** — interface and interaction preferences.
-- **DEBUG LOG** — review or export troubleshooting information.
-- **PASSCODE** — configure Local Access Passcode and session controls.
-
-Settings also provides quick links to CTRoadmap tutorial/community resources.
-
-Flow steps, check commands, and expected results are documentation only. CTRoadmap does not execute them.
+Find that server by rack unit, identify its [drive bays](https://github.com/NoobCity99/CTRoadmap/wiki/Drive-Bays-and-Server-Slots), and [trace a cable](https://github.com/NoobCity99/CTRoadmap/wiki/Connecting-and-Tracing-Cables) through a patch panel to the switch port. Check the layout beside the rack in [read-only Mobile View](https://github.com/NoobCity99/CTRoadmap/wiki/Using-a-Phone).
 
 ## Development
 

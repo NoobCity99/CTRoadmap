@@ -38,7 +38,7 @@
   <a href="#development"><strong>DEVELOPMENT</strong></a>
 </p>
 
-Right then, what’s that little box under the stairs actually doing? And why does half the house go offline whenever you unplug the ruddy thing?
+OY! What’s that little box under the stairs actually doing? And why does half the house go offline whenever you unplug the ruddy thing?
 
 If your answer’s “Hang on, mate, I’ve got a PowerPoint somewhere,” pop the kettle on. We’re going to sort this out.
 

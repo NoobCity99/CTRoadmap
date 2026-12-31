@@ -50,12 +50,12 @@ Your documentation stays local. CTRoadmap doesn’t monitor your kit or take the
 
 <table>
   <tr>
-    <td><img src="../assets/canvasnew.png" width="100%" alt="Canvas"></td>
-    <td><img src="../assets/codenew.png" width="100%" alt="Code editor"></td>
+    <td><img src="../assets/v11 canvas.png" width="100%" alt="Canvas"></td>
+    <td><img src="../assets/v11 hbook.png" width="100%" alt="Code editor"></td>
   </tr>
   <tr>
-    <td><img src="../assets/PlanMode.png" width="100%" alt="Planning Mode"></td>
-    <td><img src="../assets/racknew.png" width="100%" alt="Rack"></td>
+    <td><img src="../assets/v11 prism.png" width="100%" alt="Planning Mode"></td>
+    <td><img src="../assets/v11 rack.png" width="100%" alt="Rack"></td>
   </tr>
 </table>
 

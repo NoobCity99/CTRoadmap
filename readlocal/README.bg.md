@@ -44,12 +44,12 @@ CTRoadmap съхранява данните локално, без да набл
 
 <table>
   <tr>
-    <td><img src="../assets/canvasnew.png" width="100%" alt="Работно платно"></td>
-    <td><img src="../assets/codenew.png" width="100%" alt="Редактор на код"></td>
+    <td><img src="../assets/v11 canvas.png" width="100%" alt="Работно платно"></td>
+    <td><img src="../assets/v11 hbook.png" width="100%" alt="Редактор на код"></td>
   </tr>
   <tr>
-    <td><img src="../assets/PlanMode.png" width="100%" alt="Режим на планиране"></td>
-    <td><img src="../assets/racknew.png" width="100%" alt="Сървърен шкаф"></td>
+    <td><img src="../assets/v11 prism.png" width="100%" alt="Режим на планиране"></td>
+    <td><img src="../assets/v11 rack.png" width="100%" alt="Сървърен шкаф"></td>
   </tr>
 </table>
 

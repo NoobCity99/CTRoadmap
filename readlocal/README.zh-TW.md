@@ -44,12 +44,12 @@ CTRoadmap 優先將資料保留在本機，沒有監控或遠端控制功能。�
 
 <table>
   <tr>
-    <td><img src="../assets/canvasnew.png" width="100%" alt="畫布"></td>
-    <td><img src="../assets/codenew.png" width="100%" alt="程式碼編輯器"></td>
+    <td><img src="../assets/v11 canvas.png" width="100%" alt="畫布"></td>
+    <td><img src="../assets/v11 hbook.png" width="100%" alt="程式碼編輯器"></td>
   </tr>
   <tr>
-    <td><img src="../assets/PlanMode.png" width="100%" alt="規劃模式"></td>
-    <td><img src="../assets/racknew.png" width="100%" alt="機架"></td>
+    <td><img src="../assets/v11 prism.png" width="100%" alt="規劃模式"></td>
+    <td><img src="../assets/v11 rack.png" width="100%" alt="機架"></td>
   </tr>
 </table>
 

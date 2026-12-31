@@ -44,12 +44,12 @@ CTRoadmap conserve les données en local, sans surveiller ni piloter votre infra
 
 <table>
   <tr>
-    <td><img src="../assets/canvasnew.png" width="100%" alt="Canevas"></td>
-    <td><img src="../assets/codenew.png" width="100%" alt="Éditeur de code"></td>
+    <td><img src="../assets/v11 canvas.png" width="100%" alt="Canevas"></td>
+    <td><img src="../assets/v11 hbook.png" width="100%" alt="Éditeur de code"></td>
   </tr>
   <tr>
-    <td><img src="../assets/PlanMode.png" width="100%" alt="Mode planification"></td>
-    <td><img src="../assets/racknew.png" width="100%" alt="Baie"></td>
+    <td><img src="../assets/v11 prism.png" width="100%" alt="Mode planification"></td>
+    <td><img src="../assets/v11 rack.png" width="100%" alt="Baie"></td>
   </tr>
 </table>
 

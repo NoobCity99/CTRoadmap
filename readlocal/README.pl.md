@@ -44,12 +44,12 @@ CTRoadmap przechowuje dane lokalnie. Nie monitoruje infrastruktury ani nią nie 
 
 <table>
   <tr>
-    <td><img src="../assets/canvasnew.png" width="100%" alt="Kanwa"></td>
-    <td><img src="../assets/codenew.png" width="100%" alt="Edytor kodu"></td>
+    <td><img src="../assets/v11 canvas.png" width="100%" alt="Kanwa"></td>
+    <td><img src="../assets/v11 hbook.png" width="100%" alt="Edytor kodu"></td>
   </tr>
   <tr>
-    <td><img src="../assets/PlanMode.png" width="100%" alt="Tryb planowania"></td>
-    <td><img src="../assets/racknew.png" width="100%" alt="Szafa rack"></td>
+    <td><img src="../assets/v11 prism.png" width="100%" alt="Tryb planowania"></td>
+    <td><img src="../assets/v11 rack.png" width="100%" alt="Szafa rack"></td>
   </tr>
 </table>
 

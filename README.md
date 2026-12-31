@@ -7,6 +7,9 @@
   <a href="https://github.com/NoobCity99/CTRoadmap/pkgs/container/ctroadmap">
     <img src="https://img.shields.io/badge/dynamic/json?url=https://ghcr-badge.elias.eu.org/api/NoobCity99/CTRoadmap/ctroadmap&query=downloadCount&label=DOWNLOADS&logo=docker&style=for-the-badge">
   </a>
+  <a href="https://github.com/NoobCity99/CTRoadmap/releases">
+    <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FNoobCity99%2FCTRoadmap%2Fmain%2Flatest.json&amp;query=%24.latest_version&amp;label=release&amp;logo=github&amp;style=for-the-badge&amp;color=0078D4" alt="Latest CTRoadmap release">
+  </a>
 </p>
 
 <p align="center">
@@ -40,21 +43,25 @@
   <a href="#development"><strong>DEVELOPMENT</strong></a>
   &nbsp;&nbsp; | &nbsp;&nbsp;
   <a href="https://github.com/NoobCity99/CTRoadmap/wiki"><strong>WIKI</strong></a>
+  &nbsp;&nbsp; | &nbsp;&nbsp;
+  <a href="https://github.com/NoobCity99/CTRoadmap/releases"><strong>RELEASES</strong></a>
 </p>
 
-CTRoadmap is a self-hosted Diagram & Documentation tool for your **HOMELAB** via nodes, services, storage, scripts, configs, URLs, and operational relationships. Meant to be a step up from PowerPoint or other *diagram* apps, CTR intentionally a NON-INTEGRATED, stand-alone repository of your system. It does not montior or control your homelab. Just Document.  It is a Docker-served browser webapp that saves your system documentation to an atlas.json file.
+CTRoadmap is a self-hosted, local-first diagramming and documentation platform built for homelabs. Map your infrastructure, document your services, preserve your configurations and recovery procedures, and record your physical rack layouts and connections. Everything lives in a shared Atlas, connecting your logical infrastructure, operational documentation and physical equipment.
 
-CTRoadmap remains a local-first documentation application, not a monitoring or remote-control platform. Its **NEW** optional **System Snapshot** tool collects read-only infrastructure information only when you choose to run it on your Linux host. The web app does not initiate scans or automatically add discoveries to your Atlas; you review and approve proposed changes before they are saved.
+CTRoadmap does not monitor, manage or control your infrastructure. Just Document.  It is a Docker-served browser webapp that saves your system documentation to an atlas.json file.
+
+The **System Snapshot** tool collects read-only infrastructure information only when you choose to run it on your Linux host. The web app does not initiate scans or automatically add discoveries to your Atlas; you review and approve proposed changes before they are saved.
 
 
 <table>
   <tr>
-    <td><img src="assets/canvasnew.png" width="100%" alt="Canvas"></td>
-    <td><img src="assets/codenew.png" width="100%" alt="Code editor"></td>
+    <td><img src="assets/v11 canvas.png" width="100%" alt="Canvas"></td>
+    <td><img src="assets/v11 hbook.png" width="100%" alt="Code editor"></td>
   </tr>
   <tr>
-    <td><img src="assets/PlanMode.png" width="100%" alt="Planning Mode"></td>
-    <td><img src="assets/racknew.png" width="100%" alt="Rack View"></td>
+    <td><img src="assets/v11 prism.png" width="100%" alt="Planning Mode"></td>
+    <td><img src="assets/v11 rack.png" width="100%" alt="Rack View"></td>
   </tr>
 </table>
 
@@ -114,6 +121,12 @@ ghcr.io/noobcity99/ctroadmap:beta
 ```
 
 You do **not** need to clone this repository or install Python, Node.js, npm, or WhosThere yourself for a standard Linux installation. The installer and host updater handle the required application and Snapshot components.
+
+- [!NOTE]
+Looking for the full application? The official Docker image includes all CTRoadmap workspaces. This repository contains the open-source Canvas implementation and supporting deployment files. See Development for details.
+
+- [!IMPORTANT]
+CTRoadmap starts with open access and a shared Atlas. Keep your installation on a trusted network and configure a Local Access Passcode before entering sensitive information. Protect downloaded backups separately.
 
 ### AMD64 & ARM64 Support (New in v0.9)
 
@@ -247,7 +260,7 @@ cd ~/ctroadmap-beta
 
 If you used a custom installation directory, run the updater from that directory instead.
 
-When an update is available, CTRoadmap can provide a **BACKUP ATLAS + COPY UPDATE COMMAND** action. The application first saves the current Atlas and starts a timestamped Atlas JSON download, then copies the appropriate command for you to run on the host.
+When an update is available, CTRoadmap can provide a **BACKUP ATLAS + COPY UPDATE COMMAND** action. The application first saves the current Atlas and starts a timestamped backup download, then copies the appropriate command for you to run on the host.
 
 `ctr_update.sh` handles the host-side update work:
 
@@ -306,11 +319,7 @@ If the host updater reports a failed update, **UPDATE FAILED** takes priority so
 
 ### Atlas backup before updating
 
-The update modal can download a timestamped Atlas JSON backup before you run an update command.
-
-An Atlas JSON backup includes your current Atlas structure and documentation. It does **not** include every persistent file used by CTRoadmap.
-
-For a complete installation backup, see the next section.
+Check that the Atlas download finished, then make a [full installation backup](#full-ctroadmap-backup) before running the update command.
 
 ## Data And Backup
 
@@ -318,24 +327,33 @@ CTRoadmap stores persistent state outside the disposable application container s
 
 ### Quick Atlas backup
 
-Use **Download Your Atlas** or **BACKUP ATLAS** from the update screen to save a portable JSON copy of your current Atlas.
+Save a portable copy with **Download Your Atlas** or the update screen's **BACKUP ATLAS** button. Check which file your browser saved.
+
+- **JSON** contains your Atlas records and documentation. It omits uploaded images and separately stored Prism drawings.
+- **[ZIP with assets](https://github.com/NoobCity99/CTRoadmap/wiki/Backing-Up-an-Atlas)**, when available, can include drawings and uploaded files. Select all items to keep the Atlas, all Prisms and their assets together.
+
+Back up your current Atlas before [restoring a download](https://github.com/NoobCity99/CTRoadmap/wiki/Restoring-or-Replacing-an-Atlas). **Importing replaces your current records.** To preserve history, access settings and generated exports too, make a full installation backup.
 
 ### Full CTRoadmap backup
 
-To restore your Atlas, uploaded assets, settings, and generated files, preserve **`data/` and `exports/`**. For a more complete installation backup, also keep any important Snapshot file in `imports/`, your Compose configuration, and a custom `.env` if you use one. The `tools/` utilities can normally be reinstalled by the Host Updater.
+Before an upgrade, migration or uninstall, record the running version, image, port and host paths for every mount. Finish saving, pause edits and wait for any host tools to finish.
 
-From the default installation directory, this example puts a timestamped backup **outside** CTRoadmap's installation folder:
+**Stop the project before copying files.** For the default Linux installation, these commands create a new timestamped directory outside the installation, stop CTRoadmap and copy the entire installation, including hidden files and permissions.
 
 ```bash
-cd ~/ctroadmap-beta
-backup_dir="$HOME/ctroadmap-backups/$(date +%Y%m%d-%H%M%S)"
-mkdir -p "$backup_dir"
-cp -a data exports docker-compose.yml "$backup_dir/"
-[ ! -d imports ] || cp -a imports "$backup_dir/"
-[ ! -f .env ] || cp -a .env "$backup_dir/"
+cd "$HOME/ctroadmap-beta" &&
+  backup_dir="$HOME/ctroadmap-backups/$(date +%Y%m%d-%H%M%S)" &&
+  mkdir -p "$HOME/ctroadmap-backups" &&
+  mkdir "$backup_dir" &&
+  docker compose down &&
+  cp -a "$PWD/." "$backup_dir/"
 ```
 
-For custom installations, adjust the initial `cd`. Protect backups containing local passcode or other private configuration. Keep important backups outside the CTRoadmap installation directory before uninstalling or making destructive host changes.
+For a custom installation, adjust the source and destination paths. On NAS or Portainer, stop the project through its manager and copy the installation using the host's backup tools. **Copy any externally mounted folders separately** while the project is stopped.
+
+Check for copy errors and unreadable files. To resume service, run `docker compose up -d` from the original installation directory or restart the project in its manager.
+
+Keep a protected copy off the host. Follow the [installation recovery guide](https://github.com/NoobCity99/CTRoadmap/wiki/Backing-Up-and-Recovering-an-Installation) to restore to an isolated location and verify your Atlas, history and uploaded assets before discarding the original.
 
 Persistent data includes:
 
@@ -350,9 +368,7 @@ Persistent data includes:
 - `imports/ctr-system-snapshot.json` — the latest System Snapshot, if you have run the host command; optional to retain for later review.
 - `tools/` — verified host-side Snapshot utilities supplied by the updater, which can normally be re-provisioned.
 
-An Atlas JSON download is intentionally portable, but it is not a complete archive of uploaded images, authentication settings, history, update state, Snapshot files, or generated exports.
-
-The toolbar provides persistent Undo and Redo for canonical Atlas edits. History survives browser and container restarts, while `data/atlas.json` remains a normal standalone Atlas that can be copied or imported independently.
+The toolbar provides persistent Undo and Redo for Atlas edits. History survives browser and container restarts and is stored separately from `data/atlas.json`.
 
 # FEATURES
 
@@ -365,6 +381,8 @@ All three workspaces in the full Docker app share one **Atlas**. The optional [L
 [Create your first Atlas](https://github.com/NoobCity99/CTRoadmap/wiki/Creating-Your-First-Atlas) by mapping a server and the services it hosts. See which services share storage and use [Planning Mode](https://github.com/NoobCity99/CTRoadmap/wiki/Planning-Changes) to sketch a migration alongside your current setup.
 
 Review a [System Snapshot](https://github.com/NoobCity99/CTRoadmap/wiki/System-Snapshot) in [INGEST](https://github.com/NoobCity99/CTRoadmap/wiki/Reviewing-a-Snapshot-in-INGEST) to add selected items. [Importing Atlas JSON](https://github.com/NoobCity99/CTRoadmap/wiki/Restoring-or-Replacing-an-Atlas) **replaces the current Atlas** after confirmation.
+
+**NEW PRISM FEATURE** Create additional views of your infrastructure with Prism, using interactive infrastructure maps and freeform whiteboards without rearranging your primary Canvas.
 
 ## [Handbook](https://github.com/NoobCity99/CTRoadmap/wiki/Handbook)
 

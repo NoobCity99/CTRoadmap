@@ -300,6 +300,8 @@ note
 | check      | validation/test command             | ping coffee1               |
 | note       | general documentation note          | maintenance reminder       |
 
+(IoT Was added later)
+
 Important: `secret_ref` must never store secret values. It may store paths, names, purpose, rotation notes, and permissions.
 
 ---
